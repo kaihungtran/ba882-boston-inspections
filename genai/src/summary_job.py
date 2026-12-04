@@ -1,0 +1,173 @@
+"""Refresh and review restaurant summaries using the shared mart adapter."""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from collections import defaultdict
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+from generate_summaries import (
+    PROMPT_VERSION,
+    SYSTEM_PROMPT,
+    RestaurantSummarizer,
+    validate_generated_summary_result,
+)
+from llm_client import configured_client
+from prepare_summary_history import prepare_summary_history
+from warehouse import Warehouse
+
+TABLE = 'restaurant_summaries'
+KEYS = ('license_number', 'provider', 'model', 'prompt_version', 'prompt_sha256')
+PROMPT_HASH = hashlib.sha256(SYSTEM_PROMPT.encode('utf-8')).hexdigest()
+REVIEW_FIELDS = [*KEYS, 'source_hash', 'summary', 'claims_json', 'evidence_json', 'review_status', 'reviewer', 'review_note']
+
+
+def content_hash(bundle):
+    """Use source content rather than a moving calendar cutoff for refresh caching."""
+    payload = {k: v for k, v in bundle.items() if k not in ('as_of', 'source_hash')}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+
+
+def refresh(w, establishments, cutoff, n, client):
+    licenses = [e['license_number'] for e in establishments]
+    if not licenses:
+        return []
+    version = dict(provider=client.provider, model=client.model, prompt_version=PROMPT_VERSION, prompt_sha256=PROMPT_HASH)
+    inspections, violations = w.history(licenses, cutoff)
+    per_inspection, per_violation = defaultdict(list), defaultdict(list)
+    for row in inspections:
+        per_inspection[row['license_number']].append(row)
+    for row in violations:
+        per_violation[row['license_number']].append(row)
+    existing = {}
+    if w.table_exists(TABLE):
+        records = w.rows(f'''SELECT * FROM `{w.output}.{TABLE}`
+            WHERE license_number IN UNNEST(@licenses) AND provider=@provider AND model=@model
+              AND prompt_version=@prompt_version AND prompt_sha256=@prompt_sha256''', licenses=licenses, **version)
+        existing = {r['license_number']: r for r in records}
+        if len(existing) != len(records):
+            raise ValueError('Duplicate current summary keys')
+    summarizer = RestaurantSummarizer(client)
+    output = []
+    for e in establishments:
+        license_number = e['license_number']
+        name = e.get('business_name')
+        # A missing name is not an invented business name; use the verified identifier.
+        bundle = prepare_summary_history(per_inspection[license_number], per_violation[license_number],
+            license_number, name.strip() if name and name.strip() else f'License {license_number}', cutoff.isoformat(), n)
+        content = content_hash(bundle)
+        old = existing.get(license_number)
+        if old and old['content_hash'] == content and old['review_status'] != 'generation_failed':
+            if old['summary']:
+                verified = validate_generated_summary_result({'claims': json.loads(old['claims_json'])}, json.loads(old['evidence_json']))
+                if verified['summary'] != old['summary']:
+                    raise ValueError('Stored summary does not match its validated claims')
+            output.append(old)
+            continue
+        row = {**version, 'license_number': license_number, 'source_hash': bundle['source_hash'],
+               'content_hash': content, 'as_of': cutoff.isoformat(), 'summary': '',
+               'claims_json': '[]', 'evidence_json': json.dumps(bundle, ensure_ascii=False),
+               'review_status': 'no_evidence', 'reviewer': '', 'review_note': '',
+               'generated_at': datetime.now(timezone.utc).isoformat()}
+        if bundle['inspections']:
+            try:
+                if not client.live_enabled:
+                    raise RuntimeError('Live generation requires explicit authorization')
+                result = summarizer.summarize_bundle(bundle)
+                if result['status'] != 'ok':
+                    raise ValueError('Expected live generated summary')
+                row.update(summary=result['summary'], claims_json=json.dumps(result['claims'], ensure_ascii=False),
+                           review_status='pending')
+            except Exception:
+                row['review_status'] = 'generation_failed'
+                w.upsert(TABLE, [row], KEYS)
+                raise
+        w.upsert(TABLE, [row], KEYS)
+        output.append(row)
+    return output
+
+
+def publish_reviews(w, path):
+    with path.open(newline='', encoding='utf-8') as f:
+        reviews = list(csv.DictReader(f))
+    seen = set()
+    for row in reviews:
+        status = row.get('review_status')
+        if status not in ('approved', 'rejected'):
+            continue
+        if not row.get('reviewer', '').strip():
+            raise ValueError('Completed review requires reviewer')
+        keys = tuple(row[k] for k in KEYS) + (row['source_hash'],)
+        if keys in seen:
+            raise ValueError('Duplicate review record')
+        seen.add(keys)
+        current = w.rows(f'''SELECT review_status FROM `{w.output}.{TABLE}`
+            WHERE license_number=@license_number AND provider=@provider AND model=@model
+              AND prompt_version=@prompt_version AND prompt_sha256=@prompt_sha256 AND source_hash=@source_hash
+              AND review_status IN ('pending','approved','rejected')''',
+            **{k: row[k] for k in KEYS}, source_hash=row['source_hash'])
+        if len(current) != 1:
+            raise ValueError('Review refers to missing, changed, or ineligible evidence')
+        w.query(f'''UPDATE `{w.output}.{TABLE}`
+            SET review_status=@status, reviewer=@reviewer, review_note=@note
+            WHERE license_number=@license_number AND provider=@provider AND model=@model
+              AND prompt_version=@prompt_version AND prompt_sha256=@prompt_sha256 AND source_hash=@source_hash
+              AND review_status IN ('pending','approved','rejected')''',
+            **{k: row[k] for k in KEYS}, source_hash=row['source_hash'], status=status,
+            reviewer=row['reviewer'], note=row.get('review_note', ''))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--license-number')
+    parser.add_argument('--limit', type=int, default=10)
+    parser.add_argument('--all', action='store_true', help='Process the establishment population in bounded batches')
+    parser.add_argument('--after-license', default='')
+    parser.add_argument('--recent-inspections', type=int, default=5)
+    parser.add_argument('--as-of', type=date.fromisoformat, default=datetime.now(timezone.utc).date())
+    parser.add_argument('--review-file', type=Path)
+    parser.add_argument('--publish-reviews', type=Path)
+    args = parser.parse_args()
+    if not 1 <= args.limit <= 500 or not 1 <= args.recent_inspections <= 20:
+        parser.error('limit must be 1..500 and recent-inspections 1..20')
+    if args.all and args.license_number:
+        parser.error('Choose all establishments or one license')
+    w = Warehouse()
+    if args.publish_reviews:
+        publish_reviews(w, args.publish_reviews)
+        return
+    client = configured_client('summary')
+    if client.provider not in ('gemini', 'vertex') or not client.model or not client.live_enabled:
+        raise RuntimeError('Configure an authorized live model for summary refresh')
+    after = args.after_license
+    stream = None
+    try:
+        if args.review_file:
+            args.review_file.parent.mkdir(parents=True, exist_ok=True)
+            stream = args.review_file.open('x', newline='', encoding='utf-8')
+            writer = csv.DictWriter(stream, fieldnames=REVIEW_FIELDS, extrasaction='ignore')
+            writer.writeheader()
+        while True:
+            establishments = w.establishments(args.limit, after, args.license_number)
+            if not establishments:
+                if args.license_number:
+                    raise ValueError('Establishment not found')
+                break
+            output = refresh(w, establishments, args.as_of, args.recent_inspections, client)
+            if stream:
+                writer.writerows(row for row in output if row['review_status'] == 'pending')
+                stream.flush()
+            after = establishments[-1]['license_number']
+            print(f'Processed through license {after}; {len(output)} summary records in batch')
+            if args.license_number or not args.all or len(establishments) < args.limit:
+                break
+    finally:
+        if stream:
+            stream.close()
+
+
+if __name__ == '__main__':
+    main()

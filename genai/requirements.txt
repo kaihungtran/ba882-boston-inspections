@@ -1,0 +1,8 @@
+# Core tagging, feature, summary and SQLite modules use the Python standard library.
+# Matched time-split ML comparison (compare_ml.py).
+scikit-learn>=1.5,<2
+# Vertex AI SDK provider and structured output (checked with 1.75 and 3.6).
+google-genai>=1.30,<4
+pydantic>=2.8,<3
+# BigQuery jobs (warehouse.py, tagging_job.py, summary_job.py).
+google-cloud-bigquery>=3.25,<4

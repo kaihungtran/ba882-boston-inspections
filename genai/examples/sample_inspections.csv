@@ -1,0 +1,5 @@
+licenseno,businessname,address,city,licensecat,resultdttm,result,violation,violdesc,comments,viol_level,viol_status,violdttm
+DEMO-100,Demo Cafe,1 Example Street,BOSTON,FS,2025-12-15 12:00:00+00,HE_Fail,3-501.16-P,Hot holding,Sample observation about hot holding.,***,Fail,2025-12-15 12:00:00+00
+DEMO-100,Demo Cafe,1 Example Street,BOSTON,FS,2026-01-05 12:00:00+00,HE_Pass,,,,,,
+DEMO-100,Demo Cafe,1 Example Street,BOSTON,FS,2026-02-10 12:00:00+00,HE_Fail,6-501.111,Controlling pests,Sample observation about a pest sighting.,**,Fail,2026-02-10 12:00:00+00
+DEMO-200,Demo Bakery,2 Example Street,BOSTON,FS,2026-02-12 12:00:00+00,HE_Pass,,,,,,

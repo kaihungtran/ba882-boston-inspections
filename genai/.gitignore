@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.DS_Store
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+# Local outputs stay out of git, except the frozen #27 evaluation sample and labels.
+outputs/*
+!outputs/tag-eval/
+!outputs/tag-eval/**
+# Personal labeling checklist with local paths.
+LABELING_QUICKSTART_zh.md
+# The repo root ignores *.csv; keep the small demo CSV, the tag override table and the tag-eval files.
+!examples/*.csv
+!prompts/*.csv

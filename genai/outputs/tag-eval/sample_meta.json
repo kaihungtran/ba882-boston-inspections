@@ -1,0 +1,42 @@
+{
+  "schema_version": "tag_eval_sample_v1",
+  "created_at": "2026-12-03T00:40:51.171891+00:00",
+  "seed": 882,
+  "source": {
+    "kind": "sqlite",
+    "path": "outputs/project.sqlite",
+    "source_sha256": "b9815598c53ebf4d512614179f9f37870a246504ef635f6796de562bc492f915",
+    "source_latest_inspection": "2026-10-08",
+    "source_updated_at": "2026-11-16T18:22:45.144905+00:00",
+    "note": "Database moved from ../../genai/outputs/project.sqlite on 2026-12-02; same file (source_sha256 unchanged)."
+  },
+  "population": {
+    "descriptions": 454,
+    "rows": 829968
+  },
+  "strata": {
+    "head": {
+      "population_descriptions": 100,
+      "population_rows": 740749,
+      "sampled": 100
+    },
+    "tail": {
+      "population_descriptions": 354,
+      "population_rows": 89219,
+      "sampled": 100
+    }
+  },
+  "themes": [
+    "temperature_control",
+    "pest_control",
+    "personal_hygiene",
+    "cleanliness",
+    "facilities",
+    "other"
+  ],
+  "sample_sha256": "280756e4a1ea69de9b2290ac05c9565fd9e7e4578d503929d4e1d467f86e8053",
+  "splits": {
+    "dev": 100,
+    "holdout": 100
+  }
+}
