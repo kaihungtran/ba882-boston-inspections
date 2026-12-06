@@ -9,14 +9,15 @@ Owner: **BI & app** (see [TEAM.md](../TEAM.md))
 
 | Page | Data |
 |---|---|
-| Pass/fail trends | `int_inspections` (one row per inspection; routine vs follow-up) |
-| Results by neighborhood (map + table) | `int_inspections` + `int_establishment_geo` (neighborhood per license) + `stg_neighborhoods` boundaries |
-| Top violations | `stg_food_inspections` (violation rows) |
+| Pass/fail trends | `fct_inspections` (one row per inspection; routine vs follow-up) |
+| Results by neighborhood (map + table) | `fct_inspections` + `dim_establishment` (neighborhood per license) + `stg_neighborhoods` boundaries |
+| Top violations | `fct_violations` (one row per violation; edited comments deduplicated) |
 | Food-safety 311 (map + monthly) | `stg_311_requests` where `is_food_safety`, split by `signal_group`, + `stg_neighborhoods` |
-| Data freshness | Latest `_load_date`, row counts and date coverage of each staging view |
+| Data freshness | When each source was last updated, row counts and date coverage. For inspections that's the last dbt build of `fct_inspections`, shown next to the staging feed it's built from |
 
-Every page shows a banner when the last load is older than dbt's source freshness thresholds
+Every page shows a banner when the oldest source is past dbt's source freshness thresholds
 (behind after 2 days, stale after 4; see `config.py` and `dbt/models/staging/_sources.yml`).
+The marts are tables, so they only move when dbt runs; the banner follows them, not the raw load.
 
 If the dataset you point at has no `stg_food_inspections` yet, set `USE_STUB_INSPECTIONS=true`
 and the inspection pages use randomly generated rows in the same shape (see `stub_data.py`),
@@ -45,7 +46,7 @@ Set these in `.env`:
 |---|---|---|
 | `GCP_PROJECT_ID` | `ba882-team10-inspections` | |
 | `BQ_STAGING_DATASET` | `dev_<you>_staging` | Where the `stg_*` views are. The shared `staging` dataset is empty until dbt runs in prod |
-| `BQ_INTERMEDIATE_DATASET` | `dev_<you>_intermediate` | Where the `int_*` tables are. Optional: defaults to the staging dataset's `_intermediate` sibling |
+| `BQ_MARTS_DATASET` | `dev_<you>_marts` | Where the `fct_*` / `dim_*` tables are. Optional: defaults to the staging dataset's `_marts` sibling. The shared `marts` dataset is empty until dbt runs in prod |
 | `USE_STUB_INSPECTIONS` | `false` | `true` only if your dataset has no `stg_food_inspections` |
 
 Run from the repo root so Streamlit picks up `.streamlit/config.toml` (the theme). Query results
@@ -96,5 +97,5 @@ Dependencies come from the root `requirements.txt`, which points at `app/require
 | `../.streamlit/config.toml` | Streamlit theme, light and dark. Lives in the repo root because Streamlit reads it from the working directory |
 | `../.streamlit/secrets.toml.example` | Template for the deployed app's secrets |
 
-When the marts land (PR #44: `fct_inspections`, `dim_establishment`, `fct_violations`), point the
-queries in `queries.py` at them; the intermediate tables are the same grain, so it's a rename.
+The inspection queries read the marts from PR #44. If a mart's columns change, `queries.py` is the
+only place to update.

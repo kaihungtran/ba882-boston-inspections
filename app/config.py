@@ -56,13 +56,13 @@ def staging_dataset() -> str:
     return _require("BQ_STAGING_DATASET", _DATASET_RE)
 
 
-def intermediate_dataset() -> str:
-    """Where the int_* tables are. Defaults to the staging dataset's sibling, following dbt's
-    custom-schema naming (dev_x_staging -> dev_x_intermediate, staging -> intermediate)."""
-    if _setting("BQ_INTERMEDIATE_DATASET"):
-        return _require("BQ_INTERMEDIATE_DATASET", _DATASET_RE)
+def marts_dataset() -> str:
+    """Where the fct_* / dim_* tables are. Defaults to the staging dataset's sibling, following
+    dbt's custom-schema naming (dev_x_staging -> dev_x_marts, staging -> marts)."""
+    if _setting("BQ_MARTS_DATASET"):
+        return _require("BQ_MARTS_DATASET", _DATASET_RE)
     staging = staging_dataset()
-    return "intermediate" if staging == "staging" else staging.replace("_staging", "_intermediate")
+    return "marts" if staging == "staging" else staging.replace("_staging", "_marts")
 
 
 def use_stub_inspections() -> bool:
@@ -74,6 +74,6 @@ def table(name: str) -> str:
     return f"`{project_id()}.{staging_dataset()}.{name}`"
 
 
-def int_table(name: str) -> str:
-    """Fully qualified, backtick-quoted intermediate table, e.g. `proj.dataset.int_inspections`."""
-    return f"`{project_id()}.{intermediate_dataset()}.{name}`"
+def mart_table(name: str) -> str:
+    """Fully qualified, backtick-quoted mart table, e.g. `proj.dataset.fct_inspections`."""
+    return f"`{project_id()}.{marts_dataset()}.{name}`"

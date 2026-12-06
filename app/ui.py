@@ -164,14 +164,14 @@ def _ago(days: int) -> str:
 
 
 def freshness_banner(freshness: dict | None) -> None:
-    """Shown above every page when the last load is older than the dbt freshness thresholds."""
+    """Shown above every page when the oldest source is past the dbt freshness thresholds."""
     if not freshness or freshness["status"] == "Fresh":
         return
     stale = freshness["status"] == "Stale"
     through = freshness.get("inspections_through")
     # Built as one string: _html() joins lines without spaces.
     message = (
-        f"The pipeline last loaded data on <b>{freshness['latest_load']:%b %d, %Y}</b> "
+        f"The data behind this dashboard was last updated on <b>{freshness['latest_load']:%b %d, %Y}</b> "
         f"({_ago(freshness['age_days'])}), so nothing since then is included. "
         + (f"Inspections run through {through:%b %d, %Y}. " if through else "")
         + "See the Data freshness page for each source."
@@ -205,20 +205,20 @@ def sidebar_brand() -> None:
 
 
 def sidebar_colophon(project: str, dataset: str, freshness: dict | None = None,
-                     intermediate: str | None = None) -> None:
+                     marts: str | None = None) -> None:
     last_load = (
-        f'<div class="colophon-item">Last load · <b>{freshness["latest_load"]:%b %d, %Y}</b>'
+        f'<div class="colophon-item">Last update · <b>{freshness["latest_load"]:%b %d, %Y}</b>'
         f'<br>{_ago(freshness["age_days"])} · {freshness["status"].lower()}</div>'
         if freshness else ""
     )
     source = (
         "<b>stub data</b><br><code>USE_STUB_INSPECTIONS=true</code>"
         if config.use_stub_inspections()
-        else "<b>BigQuery</b><br><code>int_inspections</code>"
+        else "<b>BigQuery</b><br><code>fct_inspections</code>"
     )
     datasets = f"<code>{html.escape(project)}.{html.escape(dataset)}</code>"
-    if intermediate and intermediate != dataset:
-        datasets += f"<br><code>{html.escape(project)}.{html.escape(intermediate)}</code>"
+    if marts and marts != dataset:
+        datasets += f"<br><code>{html.escape(project)}.{html.escape(marts)}</code>"
     _html(f"""
         <div class="colophon">
           <div class="colophon-h">Data</div>

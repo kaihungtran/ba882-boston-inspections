@@ -72,14 +72,15 @@ def data_status() -> pd.DataFrame:
 
 
 def built_tables() -> pd.DataFrame:
-    """Intermediate tables with their last rebuild time, or an empty frame when on stub data."""
+    """Marts with their last rebuild time, or an empty frame when on stub data."""
     if config.use_stub_inspections():
         return pd.DataFrame(columns=["table_name", "n_rows", "built_at"])
     return run_query(queries.built_tables())
 
 
 def freshness_summary() -> dict | None:
-    """The least fresh loaded source, for the banner and sidebar. None if nothing has a load date."""
+    """The least fresh source, for the banner and sidebar. None if nothing has a load date.
+    For the inspection pages that's when fct_inspections was last built, not when raw loaded."""
     status = data_status()
     dated = status.dropna(subset=["latest_load"])
     if dated.empty:
@@ -89,7 +90,7 @@ def freshness_summary() -> dict | None:
     return {
         "status": worst["status"],
         "age_days": int(worst["age_days"]),
-        "latest_load": dated["latest_load"].max(),
+        "latest_load": worst["latest_load"],  # the date the age_days refer to
         "n_sources": len(dated),
         "n_not_fresh": int((dated["status"] != "Fresh").sum()),
         "inspections_through": inspections.iloc[0] if len(inspections) and pd.notna(inspections.iloc[0]) else None,

@@ -1,12 +1,12 @@
-"""All SQL used by the app. Table names come from settings via config.table() / config.int_table().
+"""All SQL used by the app. Table names come from settings via config.table() / config.mart_table().
 
-Inspection-level pages read the dbt intermediate layer: int_inspections (one row per license +
-date, violations rolled up, routine vs follow-up flagged) and int_establishment_geo (one row per
-license with its neighborhood). Violation rows still come from stg_food_inspections. Swap to the
-marts (fct_inspections, dim_establishment) once PR #44 lands.
+Inspection pages read the dbt marts: fct_inspections (one row per license + date, violations
+rolled up, routine vs follow-up flagged), dim_establishment (one row per license with its
+neighborhood) and fct_violations (one row per violation, edited comments deduplicated). The 311
+pages and the neighborhood boundaries read the staging views.
 """
 
-from config import int_table, table
+from config import mart_table, table
 
 
 def inspections_monthly() -> str:
@@ -18,7 +18,7 @@ def inspections_monthly() -> str:
         count(*)            as n_inspections,
         countif(result_fail) as n_failed,
         countif(target = 1)  as n_critical
-    from {int_table('int_inspections')}
+    from {mart_table('fct_inspections')}
     group by month, license_category, is_routine
     order by month
     """
@@ -26,7 +26,7 @@ def inspections_monthly() -> str:
 
 def inspections_by_neighborhood() -> str:
     return f"""
-    -- Neighborhood is assigned in int_establishment_geo (point in boundary, else the city name).
+    -- Neighborhood is assigned in dim_establishment (point in boundary, else the city name).
     select
         coalesce(e.neighborhood, 'Unmatched') as neighborhood,
         extract(year from i.inspection_date)  as year,
@@ -34,8 +34,8 @@ def inspections_by_neighborhood() -> str:
         count(*)                              as n_inspections,
         countif(i.result_fail)                as n_failed,
         count(distinct i.license_number)      as n_establishments
-    from {int_table('int_inspections')} as i
-    left join {int_table('int_establishment_geo')} as e
+    from {mart_table('fct_inspections')} as i
+    left join {mart_table('dim_establishment')} as e
         using (license_number)
     group by neighborhood, year, is_routine
     """
@@ -48,7 +48,7 @@ def violations_by_type() -> str:
         violation_level,
         extract(year from inspection_date) as year,
         count(*) as n_violations
-    from {table('stg_food_inspections')}
+    from {mart_table('fct_violations')}
     where violation_level is not null
       and violation_description is not null
     group by violation_description, violation_level, year
@@ -112,11 +112,21 @@ def food_safety_311_summary() -> str:
 
 
 def data_status(include_inspections: bool = True) -> str:
-    """One row per source: row count, latest load date and the dates the data covers."""
+    """One row per source: row count, latest load date and the dates the data covers.
+
+    The inspection pages read fct_inspections, a table dbt rebuilds, so its 'load' is the time it
+    was last built, not the staging view's load date. Both rows are listed so the gap is visible."""
     parts = []
     if include_inspections:
+        project, marts = mart_table("x").strip("`").rsplit(".", 2)[:2]
         parts.append(f"""
-        select 'Food inspections' as source, 'stg_food_inspections' as view_name, count(*) as n_rows,
+        select 'Food inspections' as source, 'fct_inspections' as view_name, count(*) as n_rows,
+               (select date(timestamp_millis(last_modified_time))
+                from `{project}.{marts}.__TABLES__` where table_id = 'fct_inspections') as latest_load,
+               min(inspection_date) as first_date, max(inspection_date) as last_date
+        from {mart_table('fct_inspections')}""")
+        parts.append(f"""
+        select 'Food inspections feed' as source, 'stg_food_inspections' as view_name, count(*) as n_rows,
                cast(max(_load_date) as date) as latest_load,
                min(inspection_date) as first_date, max(inspection_date) as last_date
         from {table('stg_food_inspections')}""")
@@ -138,15 +148,15 @@ def data_status(include_inspections: bool = True) -> str:
 
 
 def built_tables() -> str:
-    """When each dbt-built intermediate table was last rebuilt (they're tables, not views, so they
-    don't pick up new loads until dbt runs)."""
-    project, dataset = int_table("x").strip("`").rsplit(".", 2)[:2]
+    """When each dbt mart was last rebuilt (they're tables, not views, so they don't pick up new
+    loads until dbt runs)."""
+    project, dataset = mart_table("x").strip("`").rsplit(".", 2)[:2]
     return f"""
     select
         table_id                                   as table_name,
         row_count                                  as n_rows,
         timestamp_millis(last_modified_time)       as built_at
     from `{project}.{dataset}.__TABLES__`
-    where table_id like 'int\\\\_%'
+    where table_id like 'fct\\\\_%' or table_id like 'dim\\\\_%'
     order by table_id
     """

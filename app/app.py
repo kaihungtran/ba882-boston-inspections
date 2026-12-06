@@ -34,7 +34,7 @@ with st.sidebar:
     ui.sidebar_brand()
     for page in pages:
         st.page_link(page)
-    ui.sidebar_colophon(project, dataset, freshness, config.intermediate_dataset())
+    ui.sidebar_colophon(project, dataset, freshness, config.marts_dataset())
     if st.button("Clear cache", help="Re-run BigQuery queries on the next page load"):
         st.cache_data.clear()
 

@@ -12,7 +12,8 @@ LEVEL_COLORS = [charts.sequential()[i] for i in (2, 4, 6)]
 ui.page_header(
     "Inspections · Phase 1",
     "Top violation types",
-    "Counts violation rows. Severity is the inspector's star rating: * minor, ** major, *** critical.",
+    "Counts violation rows from fct_violations, where an edited inspector comment is one row, not two. "
+    "Severity is the inspector's star rating: * minor, ** major, *** critical.",
 )
 ui.stub_notice()
 

@@ -7,7 +7,7 @@ import data
 ui.page_header(
     "Inspections · Phase 1",
     "Pass/fail trends",
-    "One inspection is one license on one date (int_inspections). It counts as failed if any of its "
+    "One inspection is one license on one date (fct_inspections). It counts as failed if any of its "
     "rows has a failing result. Follow-up visits, made within 30 days of a failed or critical "
     "inspection, can be excluded to see routine inspections alone.",
 )
@@ -26,7 +26,7 @@ selected_cats = c1.multiselect("License category", categories, default=categorie
 start, end = c2.select_slider(
     "Months", options=months, value=(default_start, months[-1]), format_func=lambda m: m.strftime("%b %Y")
 )
-routine_only = c3.checkbox("Routine only", help="Exclude follow-up visits (int_inspections.is_routine)")
+routine_only = c3.checkbox("Routine only", help="Exclude follow-up visits (fct_inspections.is_routine)")
 
 mask = monthly["license_category"].isin(selected_cats) & monthly["month"].between(start, end)
 if routine_only:
