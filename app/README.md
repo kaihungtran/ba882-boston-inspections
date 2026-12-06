@@ -11,6 +11,7 @@ Owner: **BI & app** (see [TEAM.md](../TEAM.md))
 |---|---|
 | Pass/fail trends | `int_inspections` (one row per inspection; routine vs follow-up) |
 | Results by neighborhood (map + table) | `int_inspections` + `int_establishment_geo` (neighborhood per license) + `stg_neighborhoods` boundaries |
+| Restaurant risk scores (map, ranked list, lookup) | `ml_risk_scores` in `BQ_ML_DATASET`: the latest weekly run of the ML model (see `ml/MODEL_CARD.md`) |
 | Top violations | `stg_food_inspections` (violation rows) |
 | Food-safety 311 (map + monthly) | `stg_311_requests` where `is_food_safety`, split by `signal_group`, + `stg_neighborhoods` |
 | Data freshness | Latest `_load_date`, row counts and date coverage of each staging view |
@@ -47,6 +48,7 @@ Set these in `.env`:
 | `BQ_STAGING_DATASET` | `dev_<you>_staging` | Where the `stg_*` views are. The shared `staging` dataset is empty until dbt runs in prod |
 | `BQ_INTERMEDIATE_DATASET` | `dev_<you>_intermediate` | Where the `int_*` tables are. Optional: defaults to the staging dataset's `_intermediate` sibling |
 | `USE_STUB_INSPECTIONS` | `false` | `true` only if your dataset has no `stg_food_inspections` |
+| `BQ_ML_DATASET` | `dev_bruce_ml` | Where `ml_risk_scores` is. Optional: defaults to `dev_bruce_ml` |
 
 Run from the repo root so Streamlit picks up `.streamlit/config.toml` (the theme). Query results
 are cached for an hour (`st.cache_data`), so clicking around doesn't rescan BigQuery. **Clear
