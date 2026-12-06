@@ -8,3 +8,10 @@ boston_inspections:
       dataset: "dev_{{ env_var('USER', 'team') }}"   # personal dev dataset
       location: US
       threads: 4
+    prod:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: prod            # fallback only; the macro puts models in staging/intermediate/marts/seeds
+      location: US
+      threads: 4

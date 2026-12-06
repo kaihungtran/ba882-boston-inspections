@@ -73,3 +73,13 @@ dbt build --select marts --profiles-dir .
 ```
 
 Next: `fct_311_nearby`, `ml_features`, `ml_scoring_features` (`ml/dbt_feature_spec.md` §3.5, §5).
+
+## Production build (shared datasets)
+`--target prod` builds into the shared datasets `staging`, `intermediate`, `marts` and `seeds`
+(`macros/generate_schema_name.sql`). The default `dev` target still builds into `dev_<name>_*`.
+ML and the dashboard should read the prod datasets. Rebuild after new data lands:
+
+```bash
+dbt seed --target prod --profiles-dir .
+dbt build --target prod --profiles-dir .
+```
