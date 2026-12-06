@@ -2,3 +2,11 @@ apache-airflow-providers-google
 google-cloud-bigquery
 google-cloud-storage
 requests
+# ML scoring (dags/ml_weekly_scoring.py). scikit-learn, xgboost and joblib are pinned to the versions the model
+# is trained with: a joblib-pickled pipeline must be loaded by the same versions. pandas is left to Airflow's
+# constraints (the ml code runs on pandas 2.2+ and 3.x).
+scikit-learn==1.9.1
+xgboost==3.4.1
+joblib==1.6.0
+pandas>=2.2
+db-dtypes

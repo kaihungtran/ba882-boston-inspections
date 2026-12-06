@@ -16,3 +16,6 @@ airflow.db
 
 **/.astro/dbt_metadata.json
 **/.astro/manifest.slim.json
+
+# Synced copy of the ml package (scripts/sync_ml_to_airflow.sh); built before astro dev start / deploy
+include/ml/

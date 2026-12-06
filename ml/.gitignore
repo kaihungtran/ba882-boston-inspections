@@ -1,0 +1,7 @@
+# Model artifacts (written by training, read by ml/src/score.py). Only .gitkeep and README.md are tracked.
+artifacts/*
+!artifacts/.gitkeep
+!artifacts/README.md
+
+# Local MLflow file store
+mlruns/
