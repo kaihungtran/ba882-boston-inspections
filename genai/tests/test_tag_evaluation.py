@@ -3,8 +3,8 @@ import csv
 import io
 import json
 import sqlite3
-import tempfile
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -12,7 +12,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from repository import Repository
-from tag_violations import PROMPT_VERSION
 from tag_evaluation import (
     agreement,
     cohen_kappa,
@@ -29,6 +28,7 @@ from tag_evaluation import (
     sqlite_predictions,
     write_sample,
 )
+from tag_violations import PROMPT_VERSION
 
 POPULATION_ROWS = [
     {"violation_description": "Alpha  Clean", "n": 60}, {"violation_description": "alpha clean", "n": 40},
@@ -171,7 +171,9 @@ class ScoringTests(unittest.TestCase):
             {"item_id": "T2", "description_key": "t2", "violation_description": "T2", "row_count": 6, "stratum": "tail", "split": "dev"},
             {"item_id": "T3", "description_key": "t3", "violation_description": "T3", "row_count": 9, "stratum": "tail", "split": "holdout"},
         ]
-        g = lambda theme: {"theme": theme, "source": "agreed", "unsure": False, "notes": ""}
+        def g(theme):
+            return {"theme": theme, "source": "agreed", "unsure": False, "notes": ""}
+
         self.gold = {"H1": g("cleanliness"), "H2": g("facilities"), "T1": g("other"), "T2": g("pest_control"),
                      "T3": g("other")}
         self.predictions = {"h1": {"theme": "cleanliness", "reason": "r"}, "h2": {"theme": "cleanliness", "reason": "r"},

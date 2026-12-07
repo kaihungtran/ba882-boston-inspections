@@ -1,0 +1,16 @@
+{
+  "reviewers": {
+    "yanlun": {
+      "labeled": 200,
+      "unsure": 14,
+      "theme_counts": {
+        "temperature_control": 20,
+        "pest_control": 5,
+        "personal_hygiene": 23,
+        "cleanliness": 37,
+        "facilities": 58,
+        "other": 57
+      }
+    }
+  }
+}

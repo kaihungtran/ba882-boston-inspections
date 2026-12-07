@@ -94,7 +94,7 @@ class OverrideTests(unittest.TestCase):
         table = guide[guide.index("## Override table"):guide.index("## Procedure")]
         for row in self.rows:
             with self.subTest(title=row["violation_description"]):
-                line = next(l for l in table.splitlines() if l.startswith(f"| {row['violation_description']} |"))
+                line = next(text for text in table.splitlines() if text.startswith(f"| {row['violation_description']} |"))
                 self.assertEqual(line.split("|")[2].strip(" `"), row["theme"])
 
     def test_override_titles_are_not_prompt_examples(self):
