@@ -65,6 +65,14 @@ def marts_dataset() -> str:
     return "marts" if staging == "staging" else staging.replace("_staging", "_marts")
 
 
+def ml_dataset() -> str:
+    """Where the ML risk scores are (ml_risk_scores). The model writes to the ML owner's dataset
+    until a production one exists."""
+    if not _setting("BQ_ML_DATASET"):
+        return "dev_bruce_ml"
+    return _require("BQ_ML_DATASET", _DATASET_RE)
+
+
 def use_stub_inspections() -> bool:
     return _setting("USE_STUB_INSPECTIONS", "true").lower() in {"1", "true", "yes", "on"}
 
@@ -77,3 +85,8 @@ def table(name: str) -> str:
 def mart_table(name: str) -> str:
     """Fully qualified, backtick-quoted mart table, e.g. `proj.dataset.fct_inspections`."""
     return f"`{project_id()}.{marts_dataset()}.{name}`"
+
+
+def ml_table(name: str) -> str:
+    """Fully qualified, backtick-quoted ML table, e.g. `proj.dataset.ml_risk_scores`."""
+    return f"`{project_id()}.{ml_dataset()}.{name}`"

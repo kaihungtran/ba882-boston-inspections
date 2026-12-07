@@ -182,3 +182,53 @@ def _sequential_legend(values: pd.Series) -> None:
         f'<span class="gap"></span><i style="background:{no_data_color()};width:14px"></i><span>No data</span></div>',
         unsafe_allow_html=True,
     )
+
+
+# Risk tiers are ordinal, so they take steps of the sequential ramp (light = Low, dark = High),
+# not categorical hues. The tooltip and the table carry the tier name, so it's never color alone.
+RISK_TIERS = ["Low", "Medium", "High"]
+
+
+def tier_colors() -> dict[str, str]:
+    ramp = sequential()
+    return {"Low": ramp[1], "Medium": ramp[3], "High": ramp[6]}
+
+
+def risk_map(df: pd.DataFrame) -> None:
+    """Active establishments as dots, High drawn last (on top) and largest. `df` has latitude,
+    longitude, risk_tier, risk_score, business_name, address and top_reasons."""
+    dark = ui.is_dark()
+    pts = df.dropna(subset=["latitude", "longitude"]).copy()
+    colors = tier_colors()
+    pts["fill"] = pts["risk_tier"].map(lambda t: _hex_to_rgba(colors[t], 230))
+    pts["radius"] = pts["risk_tier"].map({"Low": 22, "Medium": 32, "High": 46})
+    pts["risk_label"] = pts["risk_score"].map(lambda v: f"{v:.0%}")
+    pts["reason"] = pts["top_reasons"].fillna("").str.split("; ").str[0]
+    pts["order"] = pts["risk_tier"].map({t: i for i, t in enumerate(RISK_TIERS)})
+    pts = pts.sort_values("order")
+    layer = pdk.Layer(
+        "ScatterplotLayer",
+        pts[["longitude", "latitude", "fill", "radius", "business_name", "address", "risk_tier",
+             "risk_label", "reason"]],
+        get_position=["longitude", "latitude"],
+        get_fill_color="fill",
+        get_radius="radius",
+        radius_min_pixels=2,
+        stroked=True,
+        get_line_color=_hex_to_rgba(ui.surface(), 255),
+        line_width_min_pixels=1,
+        pickable=True,
+        auto_highlight=True,
+    )
+    view = pdk.ViewState(latitude=42.32, longitude=-71.08, zoom=10.8)
+    st.pydeck_chart(
+        pdk.Deck(layers=[layer], initial_view_state=view, map_provider="carto",
+                 map_style="dark" if dark else "light",
+                 tooltip={"html": "<b>{business_name}</b><br/>{address}<br/>{risk_tier} risk · {risk_label}"
+                                  "<br/><i>{reason}</i>",
+                          "style": {"fontFamily": ui.FONT_BODY, "fontSize": "12px", "maxWidth": "320px"}}),
+        height=520,
+    )
+    swatches = "".join(
+        f'<i style="background:{colors[t]}"></i><span>{t}</span><span class="gap"></span>' for t in RISK_TIERS)
+    st.markdown(f'<div class="legend">{swatches}</div>', unsafe_allow_html=True)

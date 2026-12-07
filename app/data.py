@@ -50,6 +50,11 @@ def food_safety_311_summary() -> pd.Series:
     return run_query(queries.food_safety_311_summary()).iloc[0]
 
 
+def risk_scores() -> pd.DataFrame:
+    """Latest ML risk scores, one row per active license, riskiest first."""
+    return run_query(queries.risk_scores())
+
+
 def _freshness(age_days) -> str:
     if pd.isna(age_days):
         return "Static"  # seeds have no load date

@@ -18,6 +18,7 @@ except config.ConfigError as err:
 pages = [
     st.Page("views/trends.py", title="Pass/fail trends", icon=":material/restaurant:", default=True),
     st.Page("views/neighborhoods.py", title="Results by neighborhood", icon=":material/storefront:"),
+    st.Page("views/risk.py", title="Restaurant risk scores", icon=":material/priority_high:"),
     st.Page("views/violations.py", title="Top violations", icon=":material/pest_control:"),
     st.Page("views/complaints_311.py", title="Food-safety 311", icon=":material/call:"),
     st.Page("views/freshness.py", title="Data freshness", icon=":material/schedule:"),

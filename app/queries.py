@@ -6,7 +6,7 @@ neighborhood) and fct_violations (one row per violation, edited comments dedupli
 pages and the neighborhood boundaries read the staging views.
 """
 
-from config import mart_table, table
+from config import mart_table, ml_table, table
 
 
 def inspections_monthly() -> str:
@@ -159,4 +159,24 @@ def built_tables() -> str:
     from `{project}.{dataset}.__TABLES__`
     where table_id like 'fct\\\\_%' or table_id like 'dim\\\\_%'
     order by table_id
+    """
+
+
+def risk_scores() -> str:
+    return f"""
+    -- The latest weekly scoring run: one row per active license (ml/src/score.py). If two model
+    -- versions scored the same date, keep the newest.
+    with latest as (
+        select score_date, max(model_version) as model_version
+        from {ml_table('ml_risk_scores')}
+        where score_date = (select max(score_date) from {ml_table('ml_risk_scores')})
+        group by score_date
+    )
+    select
+        s.license_number, s.business_name, s.address, s.license_category, s.neighborhood,
+        s.latitude, s.longitude, s.risk_score, s.risk_rank, s.risk_percentile, s.risk_tier,
+        s.top_reasons, s.score_date, s.data_through, s.model_version
+    from {ml_table('ml_risk_scores')} as s
+    join latest using (score_date, model_version)
+    order by s.risk_rank
     """
