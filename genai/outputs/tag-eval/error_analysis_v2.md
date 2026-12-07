@@ -1,33 +1,32 @@
-# Error analysis: tagging_v2 vs. human labels (preliminary, 2026-12-06)
+# Error analysis: tagging_v2 vs. human labels (final, 2026-12-07)
 
 **Run:** `tagging_v2` with `gemini/gemini-3.1-flash-lite`. Gold labels are `labels/labels_yanlun.csv`: one annotator, a single pass, frozen before any model answers were seen. Scored with `tag_evaluation.py evaluate --split all`; full output is in `evaluation-all.json` and `errors-all.csv`.
 
-**Preliminary:** 401 of 454 descriptions are tagged so far. The free-tier daily quota (500 requests per model) ran out. 15 of the 200 sampled descriptions, all low-frequency (tail stratum), have no prediction yet.
+**Coverage:** all 454 descriptions are tagged and all 200 sampled descriptions have a prediction. The run hit the free-tier daily quota (500 requests per model) on 12/6 and was finished on 12/7 on the paid tier with the same key, model, prompt and prompt hash, so it is one tag version. `evaluation_log.jsonl` records two scoring runs: a preliminary one on 12/6 with 185 of 200 predictions, and this final one.
 
 ## Headline numbers
 
 | Measure | Value |
 |---|---|
-| Coverage of the sample | 185 / 200 (92.5%) |
-| Accuracy, sampled descriptions | 78.9% |
-| Model-only accuracy (13 override items excluded) | 77.3% on 172 descriptions |
-| Accuracy with missing predictions counted as wrong | 73.0% |
-| Estimated accuracy, all 454 descriptions | 81.0% |
+| Coverage of the sample | 200 / 200 (100%) |
+| Accuracy, sampled descriptions | 79.5% |
+| Model-only accuracy (13 override items excluded) | 78.1% on 187 descriptions |
+| Estimated accuracy, all 454 descriptions | 81.5% |
 | Estimated accuracy, all violation rows | 79.8% |
-| Macro F1 | 81.2% |
-| Head stratum (top 100 descriptions) / tail stratum | 76.0% / 82.4% |
-| Confident / unsure labels | 79.7% / 69.2% (13 unsure items scored) |
+| Macro F1 | 81.3% |
+| Head stratum (top 100 descriptions) / tail stratum | 76.0% / 83.0% |
+| Confident / unsure labels | 80.1% / 71.4% (14 unsure items) |
 
 | Theme | Support | Precision | Recall |
 |---|---|---|---|
 | temperature_control | 20 | 89.5% | 85.0% |
-| pest_control | 4 | 100.0% | 100.0% |
+| pest_control | 5 | 100.0% | 100.0% |
 | personal_hygiene | 23 | 86.7% | 56.5% |
-| cleanliness | 34 | 77.8% | 61.8% |
-| facilities | 53 | 78.9% | 84.9% |
-| other | 51 | 73.0% | 90.2% |
+| cleanliness | 37 | 78.6% | 59.5% |
+| facilities | 58 | 78.1% | 86.2% |
+| other | 57 | 75.4% | 91.2% |
 
-## The 39 errors, by cause
+## The 41 errors, by cause
 
 Each error was compared with the written guide (`tag_labeling_guide.md`). The guide's own categories are used: guide unclear, title too short, or model mistake. A fourth category had to be added. The classification below is an analyst's reading made after the model answers were seen. **It does not change any gold label.** Labels stay frozen, as the protocol requires.
 
@@ -49,7 +48,7 @@ Each error was compared with the written guide (`tag_labeling_guide.md`). The gu
 
 The largest single pattern is **person in charge labeled as `personal_hygiene`** (7 items). It alone explains most of the low `personal_hygiene` recall. The guide's rule 6 assigns these titles to `other`.
 
-### B. The guide does not settle it, or the title is too short or mixes themes (9)
+### B. The guide does not settle it, or the title is too short or mixes themes (11)
 
 - D098 (A) Equipment Food-Contact Surfaces Nonfood-Contact Surfaces… (truncated title; gold `cleanliness`, model `facilities`)
 - D046 Warewashing Machine Data Plate Operation Specifications, D129 Warewashing Machines Internal Baffles (equipment design vs. dishwashing operation; gold `cleanliness`, model `facilities`)
@@ -59,6 +58,8 @@ The largest single pattern is **person in charge labeled as `personal_hygiene`**
 - D118 Soiled and Clean Tableware (gold `other`, model `cleanliness`)
 - D146 Inadequate Facilities/Cooling Methods (gold `facilities`, model `temperature_control`)
 - D164 Cooling Heating and Holding Capacities-Equipment (gold `temperature_control`, model `facilities`)
+- D030 Removing Mobile Food Establishment Wastes (refuse handling vs. debris; gold `cleanliness`, model `facilities`)
+- D031 System Flushing and Disinfection (plumbing system vs. sanitizing; gold `cleanliness`, model `facilities`)
 
 ### C. Clear model mistake (1)
 
@@ -66,6 +67,6 @@ The largest single pattern is **person in charge labeled as `personal_hygiene`**
 
 ## What this means
 
-- The measured accuracy is agreement with **one annotator's single pass**. In 29 of the 39 disagreements, the human label departs from a rule the guide states explicitly. This is the main limitation of skipping a second annotator or a re-check. The reported numbers are therefore conservative estimates of agreement with the guide itself, but they are the numbers we report.
+- The measured accuracy is agreement with **one annotator's single pass**. In 29 of the 41 disagreements, the human label departs from a rule the guide states explicitly. This is the main limitation of skipping a second annotator or a re-check. The reported numbers are therefore conservative estimates of agreement with the guide itself, but they are the numbers we report.
 - No label is changed after seeing the model answers. A clean way to measure annotator error would be a blind second pass of the 29 category-A items by someone who has not seen the model output. That is optional, and not planned because of time.
 - Genuine model weaknesses (B and C) concentrate in equipment titles that sit between design and dishwashing, refuse containers, and truncated titles. A future `tagging_v3` could add rules for these. All 200 sampled items, including `holdout`, have now been scored and their errors read. A v3 score on this sample would therefore not be independent: it would need freshly labeled descriptions.

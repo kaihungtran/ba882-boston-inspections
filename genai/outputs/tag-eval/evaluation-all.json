@@ -1,22 +1,22 @@
 {
   "split": "all",
-  "evaluated_at": "2026-12-06T16:57:23.212110+00:00",
+  "evaluated_at": "2026-12-07T15:33:26.429969+00:00",
   "counts": {
     "sampled_in_split": 200,
     "with_gold": 200,
     "without_gold": 0,
-    "with_prediction": 185
+    "with_prediction": 200
   },
-  "coverage": 0.925,
-  "accuracy": 0.7891891891891892,
-  "accuracy_missing_as_wrong": 0.73,
+  "coverage": 1.0,
+  "accuracy": 0.795,
+  "accuracy_missing_as_wrong": 0.795,
   "model_only": {
     "excluded_override_items": 13,
-    "with_prediction": 172,
-    "accuracy": 0.7732558139534884
+    "with_prediction": 187,
+    "accuracy": 0.7807486631016043
   },
-  "estimated_description_accuracy": 0.8095361492614667,
-  "estimated_row_weighted_accuracy": 0.7982044625444575,
+  "estimated_description_accuracy": 0.8145814977973568,
+  "estimated_row_weighted_accuracy": 0.7982232887144332,
   "by_stratum": {
     "head": {
       "scored": 100,
@@ -29,18 +29,18 @@
     },
     "tail": {
       "scored": 100,
-      "covered": 85,
-      "accuracy": 0.8235294117647058,
-      "row_weighted_accuracy": 0.8578571982324211,
+      "covered": 100,
+      "accuracy": 0.83,
+      "row_weighted_accuracy": 0.8580323304199861,
       "population_descriptions": 354,
       "population_rows": 89219,
       "sampled": 100
     }
   },
   "by_confidence": {
-    "confident": 0.7965116279069767,
-    "unsure": 0.6923076923076923,
-    "unsure_count": 13
+    "confident": 0.8010752688172043,
+    "unsure": 0.7142857142857143,
+    "unsure_count": 14
   },
   "by_gold_source": {
     "agreed": {
@@ -52,8 +52,8 @@
       "accuracy": null
     },
     "single_reviewer": {
-      "n": 185,
-      "accuracy": 0.7891891891891892
+      "n": 200,
+      "accuracy": 0.795
     }
   },
   "per_class": {
@@ -66,9 +66,9 @@
       "f1": 0.8717948717948718
     },
     "pest_control": {
-      "support": 4,
-      "predicted": 4,
-      "correct": 4,
+      "support": 5,
+      "predicted": 5,
+      "correct": 5,
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0
@@ -82,31 +82,31 @@
       "f1": 0.6842105263157895
     },
     "cleanliness": {
-      "support": 34,
-      "predicted": 27,
-      "correct": 21,
-      "precision": 0.7777777777777778,
-      "recall": 0.6176470588235294,
-      "f1": 0.6885245901639345
+      "support": 37,
+      "predicted": 28,
+      "correct": 22,
+      "precision": 0.7857142857142857,
+      "recall": 0.5945945945945946,
+      "f1": 0.676923076923077
     },
     "facilities": {
-      "support": 53,
-      "predicted": 57,
-      "correct": 45,
-      "precision": 0.7894736842105263,
-      "recall": 0.8490566037735849,
-      "f1": 0.8181818181818182
+      "support": 58,
+      "predicted": 64,
+      "correct": 50,
+      "precision": 0.78125,
+      "recall": 0.8620689655172413,
+      "f1": 0.8196721311475409
     },
     "other": {
-      "support": 51,
-      "predicted": 63,
-      "correct": 46,
-      "precision": 0.7301587301587301,
-      "recall": 0.9019607843137255,
-      "f1": 0.8070175438596492
+      "support": 57,
+      "predicted": 69,
+      "correct": 52,
+      "precision": 0.7536231884057971,
+      "recall": 0.9122807017543859,
+      "f1": 0.8253968253968254
     }
   },
-  "macro_f1": 0.8116215583860106,
+  "macro_f1": 0.8129995719296841,
   "confusion_gold_by_predicted": {
     "temperature_control": {
       "temperature_control": 17,
@@ -118,7 +118,7 @@
     },
     "pest_control": {
       "temperature_control": 0,
-      "pest_control": 4,
+      "pest_control": 5,
       "personal_hygiene": 0,
       "cleanliness": 0,
       "facilities": 0,
@@ -136,8 +136,8 @@
       "temperature_control": 0,
       "pest_control": 0,
       "personal_hygiene": 0,
-      "cleanliness": 21,
-      "facilities": 9,
+      "cleanliness": 22,
+      "facilities": 11,
       "other": 4
     },
     "facilities": {
@@ -145,7 +145,7 @@
       "pest_control": 0,
       "personal_hygiene": 2,
       "cleanliness": 1,
-      "facilities": 45,
+      "facilities": 50,
       "other": 4
     },
     "other": {
@@ -154,7 +154,7 @@
       "personal_hygiene": 0,
       "cleanliness": 2,
       "facilities": 2,
-      "other": 46
+      "other": 52
     }
   },
   "errors": [
@@ -677,20 +677,6 @@
       "reviewer_notes": ""
     },
     {
-      "item_id": "D114",
-      "violation_description": "Using Clean Tableware for Second Portions and Refills (C)",
-      "row_count": 8,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "other",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
       "item_id": "D118",
       "violation_description": "Soiled and Clean Tableware (C)",
       "row_count": 8,
@@ -719,132 +705,6 @@
       "reviewer_notes": ""
     },
     {
-      "item_id": "D033",
-      "violation_description": "Outdoor Servicing Areas Overhead Protection (C)",
-      "row_count": 6,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "facilities",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D130",
-      "violation_description": "Tracking Powders Pest Control and Monitoring (C)",
-      "row_count": 6,
-      "stratum": "tail",
-      "split": "dev",
-      "gold_theme": "pest_control",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D155",
-      "violation_description": "Eggs (P)",
-      "row_count": 6,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "other",
-      "gold_source": "single_reviewer",
-      "unsure": true,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D092",
-      "violation_description": "Shell stock Condition (C)",
-      "row_count": 5,
-      "stratum": "tail",
-      "split": "dev",
-      "gold_theme": "other",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D157",
-      "violation_description": "Backflow Prevention Device Carbonator (P)",
-      "row_count": 5,
-      "stratum": "tail",
-      "split": "dev",
-      "gold_theme": "facilities",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D052",
-      "violation_description": "Equipment-Lubricating and Reassembling (C)",
-      "row_count": 4,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "facilities",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D066",
-      "violation_description": "\"V\" Threads Use Limitation (C)",
-      "row_count": 4,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "facilities",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D132",
-      "violation_description": "Returned Food and Re-service of Food (P)",
-      "row_count": 4,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "other",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D007",
-      "violation_description": "Inspection and Cleaning Port Protected and Secured (C)",
-      "row_count": 3,
-      "stratum": "tail",
-      "split": "dev",
-      "gold_theme": "cleanliness",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
       "item_id": "D030",
       "violation_description": "Removing Mobile Food Establishment Wastes (Pf)",
       "row_count": 2,
@@ -853,9 +713,9 @@
       "gold_theme": "cleanliness",
       "gold_source": "single_reviewer",
       "unsure": false,
-      "predicted_theme": "",
+      "predicted_theme": "facilities",
       "prediction_source": "model",
-      "model_reason": "",
+      "model_reason": "Waste disposal and maintenance of refuse areas relates to the design and infrastructure of the premises and equipment.",
       "reviewer_notes": ""
     },
     {
@@ -867,51 +727,9 @@
       "gold_theme": "cleanliness",
       "gold_source": "single_reviewer",
       "unsure": false,
-      "predicted_theme": "",
+      "predicted_theme": "facilities",
       "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D148",
-      "violation_description": "Community or Individual Facility (C)",
-      "row_count": 2,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "facilities",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D176",
-      "violation_description": "Storage-First Aid Supplies (Pf)",
-      "row_count": 2,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "other",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
-      "reviewer_notes": ""
-    },
-    {
-      "item_id": "D116",
-      "violation_description": "(A) (B) (C) (E) and (G) Pasteurized Foods Prohibited Re-Service and Prohibited Food (C)",
-      "row_count": 1,
-      "stratum": "tail",
-      "split": "holdout",
-      "gold_theme": "other",
-      "gold_source": "single_reviewer",
-      "unsure": false,
-      "predicted_theme": "",
-      "prediction_source": "model",
-      "model_reason": "",
+      "model_reason": "System flushing and disinfection refers to the maintenance and repair of plumbing infrastructure.",
       "reviewer_notes": ""
     }
   ],
