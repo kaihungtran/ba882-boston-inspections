@@ -1,11 +1,13 @@
 """Synthetic regression tests for evidence contracts and warehouse refresh behavior."""
+import tempfile
 import unittest
 from datetime import date
+from pathlib import Path
 
 from generate_summaries import RestaurantSummarizer, validate_generated_summary_result
 from llm_client import structured_schema
 from prepare_summary_history import evidence_hash, prepare_summary_history
-from summary_job import content_hash, refresh
+from summary_job import content_hash, listed_establishments, read_license_file, refresh
 
 
 class FixtureClient:
@@ -102,6 +104,76 @@ class SummaryTests(unittest.TestCase):
         third = refresh(w, establishments, date(2025, 2, 2), 5, client)[0]
         self.assertEqual(third['review_status'], 'pending')
         self.assertEqual(client.calls, 2)
+
+    def test_keep_going_stores_the_failure_and_continues(self):
+        class TwoRestaurants:
+            output = 'example.genai'
+
+            def __init__(self):
+                self.saved = {}
+                i, _ = records()
+                self.i = [i[0], {**i[0], 'inspection_id': 'i2', 'license_number': 'l2'}]
+
+            def history(self, licenses, cutoff):
+                return self.i, []
+
+            def table_exists(self, name):
+                return False
+
+            def upsert(self, name, rows, keys):
+                self.saved[rows[0]['license_number']] = rows[0]['review_status']
+
+        # The fixture answer cites inspection i1, so it fails validation for l2 and passes for l1.
+        establishments = [{'license_number': 'l2', 'business_name': 'Second'},
+                          {'license_number': 'l1', 'business_name': 'First'}]
+        w, client = TwoRestaurants(), FixtureClient()
+        with self.assertRaises(ValueError):
+            refresh(w, establishments, date(2025, 2, 1), 5, client)
+        self.assertEqual(w.saved, {'l2': 'generation_failed'})
+
+        w, client, logged = TwoRestaurants(), FixtureClient(), []
+        rows = refresh(w, establishments, date(2025, 2, 1), 5, client, keep_going=True, log=logged.append)
+        self.assertEqual([r['review_status'] for r in rows], ['generation_failed', 'pending'])
+        self.assertEqual(w.saved, {'l2': 'generation_failed', 'l1': 'pending'})
+        self.assertEqual(client.calls, 2)
+        self.assertIn('License l2', logged[0])
+
+
+class LicenseListTests(unittest.TestCase):
+    def write(self, text):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / 'licenses.txt'
+        path.write_text(text, encoding='utf-8')
+        return path
+
+    def test_reads_licenses_in_order_skipping_blanks_and_comments(self):
+        path = self.write('# demo list\n 20637 \n\n74834  # second\n571563\n')
+        self.assertEqual(read_license_file(path), ['20637', '74834', '571563'])
+
+    def test_refuses_empty_duplicate_or_oversized_lists(self):
+        with self.assertRaisesRegex(ValueError, 'No license'):
+            read_license_file(self.write('# nothing\n\n'))
+        with self.assertRaisesRegex(ValueError, 'Duplicate'):
+            read_license_file(self.write('1\n2\n1\n'))
+        with self.assertRaisesRegex(ValueError, 'at most 2'):
+            read_license_file(self.write('1\n2\n3\n'), limit=2)
+
+    def test_listed_establishments_keep_file_order_and_require_every_license(self):
+        class Marts:
+            marts = 'p.marts'
+
+            def __init__(self, known):
+                self.known = known
+
+            def rows(self, sql, licenses):
+                assert 'dim_establishment' in sql and 'UNNEST(@licenses)' in sql
+                return [{'license_number': n, 'business_name': f'Place {n}'} for n in self.known if n in licenses]
+
+        w = Marts(['1', '2', '3'])
+        self.assertEqual([e['license_number'] for e in listed_establishments(w, ['3', '1'])], ['3', '1'])
+        with self.assertRaisesRegex(ValueError, 'not found: 9'):
+            listed_establishments(w, ['1', '9'])
 
 
 if __name__ == '__main__':

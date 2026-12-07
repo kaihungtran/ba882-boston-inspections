@@ -176,9 +176,22 @@ python genai/src/summary_job.py --limit 10 --review-file genai/outputs/summary_r
 # Enter approved/rejected, reviewer, and any review_note after checking evidence.
 python genai/src/summary_job.py --publish-reviews genai/outputs/summary_review.csv
 # Continue with --after-license and a new review filename.
+
+# A fixed list instead (one license number per line, # comments allowed), e.g. the demo restaurants.
+# --keep-going stores a rejected restaurant as generation_failed and moves on; the run still exits non-zero.
+python genai/src/summary_job.py --licenses-file genai/outputs/summary-review/demo_licenses.txt \
+  --review-file genai/outputs/summary-review/review.csv --keep-going
 ```
 
-Use `--license-number` for a specific establishment. The default evidence window is the latest five inspections before the exclusive UTC date cutoff; set `--as-of` for a reproducible historical run and `--recent-inspections` for a different history size. The complete retrieved ledger preserves the original selection counts. The evidence `source_hash` records the original full bundle including cutoff. A separate content hash excludes the moving cutoff so unchanged evidence does not require another model call or human approval. Changed evidence generates a new pending summary; a failed generation invalidates the old approval for that establishment and stops the run for investigation. A restaurant without eligible inspection history receives `no_evidence` and no summary. No summary should be interpreted as a present-day safety guarantee or a predicted risk score.
+First live run (2026-12-07): the 20 restaurants ranked highest by `dev_bruce_ml.ml_risk_scores` (score date 2026-10-20, model `risk-v1-20261206`), history before 2026-12-07. The validator accepted 17 of 20 on the first attempt and 18 after one retry of the 3 rejected restaurants; those 18 are `pending` human review. Two stayed `generation_failed`. All rejections but one broke the same rule: a claim named an inspection result code (for example `HE_FailExt`) but cited only an inspector comment, not the `result_code` field. The other cited a violation with an empty `violation_id`. The prompt was not changed, because that would create a new prompt version.
+
+Human review (Yanlun, 2026-12-07) approved 16 of the 18 and rejected 2:
+- One summary called a failed inspection only "recorded".
+- One summary said the inspector called a temperature unsafe; the comment only gives the reading.
+
+The reviewer did not count it as an error that most approved summaries pick some inspection results and leave out others, often the passing re-inspection that followed a failure. The app should therefore show the restaurant's latest inspection result next to the summary.
+
+Use `--license-number` for a specific establishment. The default evidence window is the latest five inspections before the exclusive UTC date cutoff; set `--as-of` for a reproducible historical run and `--recent-inspections` for a different history size. The complete retrieved ledger preserves the original selection counts. The evidence `source_hash` records the original full bundle including cutoff. A separate content hash excludes the moving cutoff so unchanged evidence does not require another model call or human approval. Changed evidence generates a new pending summary; a failed generation invalidates the old approval for that establishment and stops the run for investigation (with `--keep-going`, at the end of the run). A restaurant without eligible inspection history receives `no_evidence` and no summary. No summary should be interpreted as a present-day safety guarantee or a predicted risk score.
 
 `restaurant_summaries` is keyed by `(license_number, provider, model, prompt_version, prompt_sha256)` and stores `source_hash`, `content_hash`, `as_of`, `summary`, `claims_json`, `evidence_json`, `review_status`, `reviewer`, `review_note`, and `generated_at` (UTC ISO string). Structural validation cannot establish that a claim is semantically entailed by its cited source. Reviewers should spot-check the actual findings, dates, exact result codes, distinctions between violation status and inspection outcome, and whether any asserted corrective action is supported. Only mark a summary approved after verifying its meaning. Reviews refer to the exact `source_hash`; stale review files cannot approve changed evidence. The app should display verified historical findings from approved current records for one agreed provider/model/prompt version; display an appropriate status for pending, rejected, no-evidence or generation-failed records. Do not expose internal review notes unnecessarily.
 
