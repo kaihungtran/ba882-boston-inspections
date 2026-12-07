@@ -20,7 +20,7 @@ summary = data.freshness_summary()
 if summary:
     through = summary["inspections_through"]
     ui.stat_row([
-        ("Oldest source updated", f"{summary['latest_load']:%b %d, %Y}", f"{summary['age_days']} days ago"),
+        ("Oldest source updated", f"{summary['latest_load']:%b %d, %Y}", ui.ago(summary["age_days"])),
         ("Inspections through", f"{through:%b %d, %Y}" if through else "n/a",
          "latest inspection in fct_inspections" if through else "inspection pages are on stub data"),
         ("Sources up to date", f"{summary['n_sources'] - summary['n_not_fresh']} of {summary['n_sources']}",

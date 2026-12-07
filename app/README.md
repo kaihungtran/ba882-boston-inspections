@@ -46,10 +46,10 @@ Set these in `.env`:
 | Variable | Example | Notes |
 |---|---|---|
 | `GCP_PROJECT_ID` | `ba882-team10-inspections` | |
-| `BQ_STAGING_DATASET` | `dev_<you>_staging` | Where the `stg_*` views are. The shared `staging` dataset is empty until dbt runs in prod |
-| `BQ_MARTS_DATASET` | `dev_<you>_marts` | Where the `fct_*` / `dim_*` tables are. Optional: defaults to the staging dataset's `_marts` sibling. The shared `marts` dataset is empty until dbt runs in prod |
+| `BQ_STAGING_DATASET` | `staging` | Where the `stg_*` views are. `staging` is the shared prod build; use `dev_<you>_staging` to read your own dbt build |
+| `BQ_MARTS_DATASET` | `marts` | Where the `fct_*` / `dim_*` tables are. Optional: defaults to the staging dataset's `_marts` sibling |
 | `USE_STUB_INSPECTIONS` | `false` | `true` only if your dataset has no `stg_food_inspections` |
-| `BQ_ML_DATASET` | `dev_bruce_ml` | Where `ml_risk_scores` is. Optional: defaults to `dev_bruce_ml` |
+| `BQ_ML_DATASET` | `dev_bruce_ml` | Where `ml_risk_scores` is. Optional: defaults to `dev_bruce_ml` until a shared ML dataset exists |
 
 Run from the repo root so Streamlit picks up `.streamlit/config.toml` (the theme). Query results
 are cached for an hour (`st.cache_data`), so clicking around doesn't rescan BigQuery. **Clear

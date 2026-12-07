@@ -159,7 +159,7 @@ def section(title: str, note: str | None = None) -> None:
     """)
 
 
-def _ago(days: int) -> str:
+def ago(days: int) -> str:
     return "today" if days <= 0 else "1 day ago" if days == 1 else f"{days} days ago"
 
 
@@ -172,7 +172,7 @@ def freshness_banner(freshness: dict | None) -> None:
     # Built as one string: _html() joins lines without spaces.
     message = (
         f"The data behind this dashboard was last updated on <b>{freshness['latest_load']:%b %d, %Y}</b> "
-        f"({_ago(freshness['age_days'])}), so nothing since then is included. "
+        f"({ago(freshness['age_days'])}), so nothing since then is included. "
         + (f"Inspections run through {through:%b %d, %Y}. " if through else "")
         + "See the Data freshness page for each source."
     )
@@ -208,7 +208,7 @@ def sidebar_colophon(project: str, dataset: str, freshness: dict | None = None,
                      marts: str | None = None) -> None:
     last_load = (
         f'<div class="colophon-item">Last update · <b>{freshness["latest_load"]:%b %d, %Y}</b>'
-        f'<br>{_ago(freshness["age_days"])} · {freshness["status"].lower()}</div>'
+        f'<br>{ago(freshness["age_days"])} · {freshness["status"].lower()}</div>'
         if freshness else ""
     )
     source = (
