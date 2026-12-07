@@ -10,6 +10,9 @@ __pycache__/
 outputs/*
 !outputs/tag-eval/
 !outputs/tag-eval/**
+# The #29 comparison report (no data rows, only metrics).
+!outputs/theme-comparison/
+!outputs/theme-comparison/report.json
 # Personal labeling checklist with local paths.
 LABELING_QUICKSTART_zh.md
 # The repo root ignores *.csv; keep the small demo CSV, the tag override table and the tag-eval files.

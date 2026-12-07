@@ -2,7 +2,7 @@
 
 **Run:** `tagging_v2` with `gemini/gemini-3.1-flash-lite`. Gold labels are `labels/labels_yanlun.csv`: one annotator, a single pass, frozen before any model answers were seen. Scored with `tag_evaluation.py evaluate --split all`; full output is in `evaluation-all.json` and `errors-all.csv`.
 
-**Coverage:** all 454 descriptions are tagged and all 200 sampled descriptions have a prediction. The run hit the free-tier daily quota (500 requests per model) on 12/6 and was finished on 12/7 on the paid tier with the same key, model, prompt and prompt hash, so it is one tag version. `evaluation_log.jsonl` records two scoring runs: a preliminary one on 12/6 with 185 of 200 predictions, and this final one.
+**Coverage:** all 454 descriptions are tagged and all 200 sampled descriptions have a prediction. The run hit the free-tier daily quota (500 requests per model) on 12/6 and was finished on 12/7 on the paid tier with the same key, model, prompt and prompt hash, so it is one tag version. `evaluation_log.jsonl` records three scoring runs: a preliminary one on 12/6 with 185 of 200 predictions, and two identical final runs on 12/7 from two working sessions (79.5% both times).
 
 ## Headline numbers
 

@@ -39,14 +39,16 @@ def reconcile(inspections, violations):
 
 class Warehouse:
 
-    def __init__(self):
+    def __init__(self, client=None):
+        """client: an existing BigQuery client (e.g. built from Airflow's Google connection).
+        Without one, a client is created from GCP_PROJECT_ID and default credentials."""
         from google.cloud import bigquery
         self.bq = bigquery
         self.marts = dataset(os.environ['GENAI_MARTS'])
         self.output = dataset(os.environ['GENAI_OUTPUT_DATASET'])
         if self.marts == self.output:
             raise ValueError('GenAI output must be a separate dataset')
-        self.client = bigquery.Client(project=os.environ['GCP_PROJECT_ID'], location=os.getenv('BQ_LOCATION', 'US'))
+        self.client = client or bigquery.Client(project=os.environ['GCP_PROJECT_ID'], location=os.getenv('BQ_LOCATION', 'US'))
         self.max_bytes = int(os.getenv('GENAI_MAX_BYTES', '5000000000'))
 
     def query(self, sql, **params):

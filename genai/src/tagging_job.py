@@ -103,6 +103,57 @@ def write_features(w, establishments, cutoff, lookup, version):
     return len(rows)
 
 
+def description_counts(w):
+    """Non-blank violation descriptions in the marts with their row counts, most frequent first."""
+    return w.rows(f'''SELECT violation_description, COUNT(*) AS n
+        FROM `{w.marts}.fct_violations` WHERE NULLIF(TRIM(violation_description),'') IS NOT NULL
+        GROUP BY 1 ORDER BY n DESC, violation_description''')
+
+
+def tag_pending(w, client, limit):
+    """Tag up to `limit` normalized descriptions that have no tag under this version yet.
+
+    Existing tags are never replaced. The model is called only for new descriptions.
+    """
+    distinct = distinct_descriptions(description_counts(w))
+    version = tag_version(client)
+    lookup = cached_tags(w, version)
+    pending = [(key, desc) for key, desc in distinct.items() if key not in lookup]
+    todo = pending[:max(limit, 0)]
+    if todo and not client.live_enabled:
+        raise RuntimeError('Live generation requires explicit authorization')
+    tagger = ViolationTagger(client)
+    for key, desc in todo:
+        record = tagger.tag_one(desc)
+        row = {**version, 'prompt_sha256': PROMPT_HASH, 'description_key': key,
+               'violation_description': record['violation_description'], 'theme': record['theme'],
+               'reason': record['reason'], 'generated_at': datetime.now(timezone.utc).isoformat()}
+        w.upsert(TAG_TABLE, [row], TAG_KEYS, update=False)
+    return {'descriptions': len(distinct), 'tagged_before': len(distinct) - len(pending),
+            'tagged_now': len(todo), 'pending': len(pending) - len(todo)}
+
+
+def build_features(w, client, as_of, limit=500, after='', license_number=None, all_establishments=True, log=print):
+    """Write point-in-time theme features for establishments, in batches of `limit`; return the row count."""
+    version = tag_version(client)
+    lookup = cached_tags(w, version)
+    if not lookup:
+        raise ValueError('Tag cache is empty; complete tagging before feature generation')
+    count = 0
+    while True:
+        establishments = w.establishments(limit, after, license_number)
+        if not establishments:
+            if license_number:
+                raise ValueError('Establishment not found')
+            break
+        count += write_features(w, establishments, as_of, lookup, version)
+        after = establishments[-1]['license_number']
+        log(f'Processed through license {after}; {count} feature rows')
+        if license_number or not all_establishments or len(establishments) < limit:
+            break
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('job', choices=['profile', 'sample', 'tag', 'evaluate', 'features'])
@@ -138,16 +189,20 @@ def main():
         print(f"{len(items)} of {meta['population']['descriptions']} normalized descriptions sampled; "
               f"send reviewers {args.sample_dir / 'labels_template.csv'} only")
         return
-    if args.job in ('profile', 'tag'):
-        descriptions = w.rows(f'''SELECT violation_description, COUNT(*) AS n
-            FROM {source} WHERE NULLIF(TRIM(violation_description),'') IS NOT NULL
-            GROUP BY 1 ORDER BY n DESC, violation_description''')
+    if args.job == 'profile':
+        descriptions = description_counts(w)
         distinct = distinct_descriptions(descriptions)
-        if args.job == 'profile':
-            print(json.dumps(dict(nonblank_rows=sum(r['n'] for r in descriptions),
-                                  distinct_raw=len(descriptions), distinct_normalized=len(distinct)), indent=2))
-            return
+        print(json.dumps(dict(nonblank_rows=sum(r['n'] for r in descriptions),
+                              distinct_raw=len(descriptions), distinct_normalized=len(distinct)), indent=2))
+        return
     client = configured_client('tagging')
+    if args.job == 'tag':
+        result = tag_pending(w, client, args.limit)
+        print(f"{result['descriptions'] - result['pending']}/{result['descriptions']} normalized descriptions tagged")
+        return
+    if args.job == 'features':
+        build_features(w, client, args.as_of, args.limit, args.after_license, args.license_number, args.all)
+        return
     version = tag_version(client)
     lookup = cached_tags(w, version)
     if args.job == 'evaluate':
@@ -159,35 +214,6 @@ def main():
                                 split=args.split, adjudication_path=args.adjudication,
                                 override_keys=OVERRIDES)
         print('\n'.join(summary_lines(report)))
-        return
-    if args.job == 'tag':
-        pending = [(key, desc) for key, desc in distinct.items() if key not in lookup]
-        if pending and not client.live_enabled:
-            raise RuntimeError('Live generation requires explicit authorization')
-        tagger = ViolationTagger(client)
-        for key, desc in pending[:args.limit]:
-            record = tagger.tag_one(desc)
-            row = {**version, 'prompt_sha256': PROMPT_HASH, 'description_key': key,
-                   'violation_description': record['violation_description'], 'theme': record['theme'],
-                   'reason': record['reason'], 'generated_at': datetime.now(timezone.utc).isoformat()}
-            w.upsert(TAG_TABLE, [row], TAG_KEYS, update=False)
-        print(f'{len(distinct) - len(pending) + min(args.limit, len(pending))}/{len(distinct)} normalized descriptions tagged')
-        return
-    if not lookup:
-        raise ValueError('Tag cache is empty; complete tagging before feature generation')
-    after = args.after_license
-    count = 0
-    while True:
-        establishments = w.establishments(args.limit, after, args.license_number)
-        if not establishments:
-            if args.license_number:
-                raise ValueError('Establishment not found')
-            break
-        count += write_features(w, establishments, args.as_of, lookup, version)
-        after = establishments[-1]['license_number']
-        print(f'Processed through license {after}; {count} feature rows')
-        if args.license_number or not args.all or len(establishments) < args.limit:
-            break
 
 
 if __name__ == '__main__':

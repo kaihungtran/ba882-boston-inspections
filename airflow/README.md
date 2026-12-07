@@ -19,6 +19,7 @@ Commit the generated `Dockerfile`, `packages.txt` and `requirements.txt`. Don't 
 |---|---|---|
 | `raw_api_ingest` | daily, 7:30 AM ET | data.boston.gov API → `gs://<bucket>/raw/<source>/load_date=.../` → `raw.food_inspections`, `raw.requests_311_legacy`, `raw.requests_311_new`, `raw.food_licenses` |
 | `ml_weekly_scoring` | Mondays, 10:00 AM ET | dbt marts → `<ML_DATASET>.ml_features` / `ml_scoring_features` → `<ML_DATASET>.ml_risk_scores` (see below) |
+| `genai_weekly_refresh` | Mondays, 9:00 AM ET | dbt marts → `genai.violation_theme_tags` (new descriptions only) → `genai.historical_theme_features` → `genai.restaurant_summaries` (see below) |
 
 Each source is its own extract → load pair inside the DAG, so one failing doesn't block the others. To add a source, add a `Source(...)` entry to `SOURCES` in `dags/raw_api_ingest.py`.
 
@@ -45,3 +46,26 @@ cd airflow && astro dev start        # or: astro deploy
 **Pinned packages.** `requirements.txt` pins `scikit-learn==1.9.1`, `xgboost==3.4.1` and `joblib==1.6.0`: the versions the model is trained with (pandas is left to Airflow's constraints). A pickled pipeline must be loaded with the same scikit-learn/xgboost versions, so bump these together with a retrain.
 
 dbt is not run by Airflow yet, so the scores use whatever the last dbt build put in `MARTS_DATASET`. The score task logs a warning when the newest inspection on file is more than 14 days older than `score_date`.
+
+## GenAI weekly refresh (`genai_weekly_refresh`)
+Tasks: `tag_new_descriptions` → `build_theme_features` → `refresh_summaries` → `check_outputs`. Runs Mondays at 9:00 AM ET: after the daily ingest, before `ml_weekly_scoring`. The check fails the run if a violation description in `marts.fct_violations` has no theme tag, or if a routine inspection before `as_of` has no theme feature row. `as_of` is the run's date (New York time); override it with the `as_of` param. Reruns are safe: every table is merged on its key.
+
+The model is called only for descriptions that have no tag yet (normally none; `max_new_tags` caps a run), and for restaurants that already have a summary and whose recent inspections changed. New summaries stay `pending` until a person approves them (`genai/src/summary_job.py --publish-reviews`). Without `ALLOW_LIVE_LLM_CALLS=1` the summary step is skipped.
+
+**Getting the genai code into the image.** As for ML:
+
+```bash
+bash scripts/sync_genai_to_airflow.sh   # from the repo root: genai/src and genai/prompts -> airflow/include/genai/
+cd airflow && astro dev start           # or: astro deploy
+```
+
+`include/genai/` is gitignored. The genai code uses only the standard library plus `google-cloud-bigquery`, which is already in `requirements.txt`; no new packages are needed for the Gemini provider. (`LLM_PROVIDER=vertex` would also need `google-genai` and `pydantic`.)
+
+**Environment variables** (Astro deployment / `.env`):
+- `GENAI_MARTS`, `GENAI_OUTPUT_DATASET`: `project.dataset`; default `<GCP_PROJECT_ID>.marts` and `.genai`.
+- `LLM_PROVIDER`, `LLM_MODEL`: default `gemini` / `gemini-3.1-flash-lite`, the tag version evaluated in #27.
+- `GEMINI_API_KEY`: a secret; needed only when the model is called.
+- `ALLOW_LIVE_LLM_CALLS=1`: explicit permission for model calls.
+
+GCP access uses the `google_cloud_default` connection, like the other DAGs.
+

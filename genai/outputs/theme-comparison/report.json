@@ -1,0 +1,175 @@
+{
+  "question": "Issue #29: do LLM theme features improve the risk model? Judged on the validation year.",
+  "created_at": "2026-12-07T16:18:09+00:00",
+  "base_model": {
+    "model_version": "risk-v1-20261206",
+    "family": "xgboost",
+    "params": {
+      "learning_rate": 0.05,
+      "max_depth": 5,
+      "min_child_weight": 20,
+      "reg_lambda": 10.0,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "n_estimators": 143
+    }
+  },
+  "theme_version": {
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "prompt_version": "tagging_v2",
+    "prompt_sha256": "8b5274e6",
+    "feature_schema_version": "history_theme_features_v1",
+    "table": "ba882-team10-inspections.genai.historical_theme_features"
+  },
+  "join": {
+    "training_rows": 120762,
+    "with_theme_row": 120760,
+    "share": 1.0
+  },
+  "splits": {
+    "train": {
+      "rows": 105986,
+      "base_rate": 0.3006,
+      "from": "2006-04-04",
+      "to": "2024-10-19"
+    },
+    "valid": {
+      "rows": 7150,
+      "base_rate": 0.2003,
+      "from": "2024-10-21",
+      "to": "2025-10-18"
+    },
+    "test": {
+      "rows": 7626,
+      "base_rate": 0.2384,
+      "from": "2025-10-20",
+      "to": "2026-10-19"
+    }
+  },
+  "experiments": [
+    {
+      "name": "all features (production set)",
+      "n_features": 30,
+      "uses_themes": false,
+      "valid": {
+        "n": 7150.0,
+        "base_rate": 0.20027972027972027,
+        "roc_auc": 0.7451564915067775,
+        "pr_auc": 0.42552008675457675,
+        "precision_at_10pct": 0.5146853146853146,
+        "recall_at_10pct": 0.2569832402234637,
+        "lift_at_10pct": 2.5698324022346366,
+        "precision_at_20pct": 0.43846153846153846,
+        "recall_at_20pct": 0.4378491620111732,
+        "lift_at_20pct": 2.189245810055866,
+        "precision_at_top100": 0.63,
+        "precision_at_top200": 0.565,
+        "brier": 0.13924274096734748,
+        "mean_predicted": 0.20713943666277024
+      }
+    },
+    {
+      "name": "all features + themes",
+      "n_features": 54,
+      "uses_themes": true,
+      "valid": {
+        "n": 7150.0,
+        "base_rate": 0.20027972027972027,
+        "roc_auc": 0.7462064200867202,
+        "pr_auc": 0.42541756448154294,
+        "precision_at_10pct": 0.5146853146853146,
+        "recall_at_10pct": 0.2569832402234637,
+        "lift_at_10pct": 2.5698324022346366,
+        "precision_at_20pct": 0.4398601398601399,
+        "recall_at_20pct": 0.43924581005586594,
+        "lift_at_20pct": 2.19622905027933,
+        "precision_at_top100": 0.63,
+        "precision_at_top200": 0.56,
+        "brier": 0.13912258268255587,
+        "mean_predicted": 0.206578317528812
+      }
+    },
+    {
+      "name": "history only",
+      "n_features": 21,
+      "uses_themes": false,
+      "valid": {
+        "n": 7150.0,
+        "base_rate": 0.20027972027972027,
+        "roc_auc": 0.7406609237515169,
+        "pr_auc": 0.4172233578061954,
+        "precision_at_10pct": 0.5202797202797202,
+        "recall_at_10pct": 0.25977653631284914,
+        "lift_at_10pct": 2.5977653631284916,
+        "precision_at_20pct": 0.43846153846153846,
+        "recall_at_20pct": 0.4378491620111732,
+        "lift_at_20pct": 2.189245810055866,
+        "precision_at_top100": 0.56,
+        "precision_at_top200": 0.56,
+        "brier": 0.1399935296337806,
+        "mean_predicted": 0.2078525906413064
+      }
+    },
+    {
+      "name": "history + themes",
+      "n_features": 45,
+      "uses_themes": true,
+      "valid": {
+        "n": 7150.0,
+        "base_rate": 0.20027972027972027,
+        "roc_auc": 0.7408637772319501,
+        "pr_auc": 0.41628762388014784,
+        "precision_at_10pct": 0.5118881118881119,
+        "recall_at_10pct": 0.25558659217877094,
+        "lift_at_10pct": 2.5558659217877095,
+        "precision_at_20pct": 0.43846153846153846,
+        "recall_at_20pct": 0.4378491620111732,
+        "lift_at_20pct": 2.189245810055866,
+        "precision_at_top100": 0.58,
+        "precision_at_top200": 0.575,
+        "brier": 0.14021318796583532,
+        "mean_predicted": 0.20780065920777047
+      }
+    }
+  ],
+  "deltas_valid_paired_bootstrap": {
+    "all features + themes vs all features (production set)": {
+      "pr_auc": {
+        "delta": -0.00010252227303381156,
+        "ci95": [
+          -0.005337085092041245,
+          0.004767356703809391
+        ],
+        "resamples": 200
+      },
+      "roc_auc": {
+        "delta": 0.0010499285799426827,
+        "ci95": [
+          -0.0012115326576790345,
+          0.0032487549821736553
+        ],
+        "resamples": 200
+      }
+    },
+    "history + themes vs history only": {
+      "pr_auc": {
+        "delta": -0.0009357339260475661,
+        "ci95": [
+          -0.006217135359622432,
+          0.0042788614715350325
+        ],
+        "resamples": 200
+      },
+      "roc_auc": {
+        "delta": 0.00020285348043314055,
+        "ci95": [
+          -0.002139335752202659,
+          0.002753099214837333
+        ],
+        "resamples": 200
+      }
+    }
+  },
+  "test_scored": false
+}

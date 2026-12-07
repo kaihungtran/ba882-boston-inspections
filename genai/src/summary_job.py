@@ -5,7 +5,7 @@ import argparse
 import csv
 import hashlib
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -120,8 +120,47 @@ def publish_reviews(w, path):
             reviewer=row['reviewer'], note=row.get('review_note', ''))
 
 
+def summarized_establishments(w, client, limit, after=''):
+    """Establishments that already have a summary under this model and prompt, in license order."""
+    if not w.table_exists(TABLE):
+        return []
+    return w.rows(f'''SELECT CAST(e.license_number AS STRING) AS license_number, e.business_name
+        FROM `{w.marts}.dim_establishment` e
+        JOIN (SELECT DISTINCT license_number FROM `{w.output}.{TABLE}`
+              WHERE provider=@provider AND model=@model AND prompt_version=@prompt_version
+                AND prompt_sha256=@prompt_sha256) s
+          ON CAST(e.license_number AS STRING) = s.license_number
+        WHERE CAST(e.license_number AS STRING) > @after
+        ORDER BY license_number LIMIT @n''',
+        provider=client.provider, model=client.model, prompt_version=PROMPT_VERSION,
+        prompt_sha256=PROMPT_HASH, after=after, n=limit)
+
+
+def refresh_existing(w, client, as_of, limit=100, recent_inspections=5, log=print):
+    """Re-check every restaurant that already has a summary; return counts by review status.
+
+    A restaurant whose recent history is unchanged keeps its stored summary (no model call).
+    New evidence produces a new summary in 'pending', which replaces the old one until reviewed.
+    """
+    counts = Counter()
+    after = ''
+    while True:
+        establishments = summarized_establishments(w, client, limit, after)
+        if not establishments:
+            break
+        for row in refresh(w, establishments, as_of, recent_inspections, client):
+            counts[row['review_status']] += 1
+        after = establishments[-1]['license_number']
+        log(f'Re-checked summaries through license {after}: {dict(counts)}')
+        if len(establishments) < limit:
+            break
+    return dict(counts)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--existing', action='store_true',
+                        help='Re-check only restaurants that already have a summary (the scheduled refresh)')
     parser.add_argument('--license-number')
     parser.add_argument('--limit', type=int, default=10)
     parser.add_argument('--all', action='store_true', help='Process the establishment population in bounded batches')
@@ -135,6 +174,8 @@ def main():
         parser.error('limit must be 1..500 and recent-inspections 1..20')
     if args.all and args.license_number:
         parser.error('Choose all establishments or one license')
+    if args.existing and (args.all or args.license_number or args.review_file):
+        parser.error('--existing re-checks stored summaries only; it takes no license, --all or review file')
     w = Warehouse()
     if args.publish_reviews:
         publish_reviews(w, args.publish_reviews)
@@ -142,6 +183,9 @@ def main():
     client = configured_client('summary')
     if client.provider not in ('gemini', 'vertex') or not client.model or not client.live_enabled:
         raise RuntimeError('Configure an authorized live model for summary refresh')
+    if args.existing:
+        print(json.dumps(refresh_existing(w, client, args.as_of, args.limit, args.recent_inspections)))
+        return
     after = args.after_license
     stream = None
     try:
