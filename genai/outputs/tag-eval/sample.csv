@@ -1,0 +1,201 @@
+item_id,description_key,violation_description,row_count,frequency_rank,stratum,split
+D001,phf's properly thawed,PHF's Properly Thawed,2682,70,head,dev
+D002,separation segregation cross contamination,Separation Segregation Cross Contamination,6681,31,head,dev
+D003,medicines firstaid storage,Medicines FirstAid Storage,652,148,tail,holdout
+D004,temperature measuring devices-functionality (c),Temperature Measuring Devices-Functionality (C),2678,71,head,dev
+D005,separation-storage and display stock and retail sale (p),Separation-Storage and Display Stock and Retail Sale (P),39,319,tail,holdout
+D006,conformance with approved procedures (pf),Conformance with Approved Procedures (Pf),597,156,tail,holdout
+D007,inspection and cleaning port protected and secured (c),Inspection and Cleaning Port Protected and Secured (C),3,432,tail,dev
+D008,cooking temperatures,Cooking Temperatures,270,204,tail,holdout
+D009,(b) and (c) equipment food-contact surfaces nonfood-contact surfaces and utensils (c),(B) and (C) Equipment Food-Contact Surfaces Nonfood-Contact Surfaces and Utensils (C),3951,58,head,holdout
+D010,shell stock identification (pf),Shell stock Identification (Pf),52,303,tail,holdout
+D011,location accessible,Location Accessible,8162,22,head,holdout
+D012,cooking and baking equipment (c),Cooking and Baking Equipment (C),401,180,tail,holdout
+D013,food contact surfaces design,Food Contact Surfaces Design,16238,11,head,holdout
+D014,reservice of phf or unwrapped foods,Reservice of PHF or Unwrapped Foods,10,390,tail,holdout
+D015,common name-working containers (pf),Common Name-Working Containers (Pf),1017,123,tail,dev
+D016,intensity-lighting (c),Intensity-Lighting (C),1280,108,tail,holdout
+D017,single service articles stored dispensed,Single Service Articles Stored Dispensed,2113,82,head,holdout
+D018,chemicals for washing treatment storage and processing fruits and vegetables criteria (p),Chemicals for Washing Treatment Storage and Processing Fruits and Vegetables Criteria (P),9,392,tail,holdout
+D019,backflow prevention air gap (p),Backflow Prevention Air Gap (P),678,144,tail,holdout
+D020,food container labels,Food Container Labels,9463,19,head,holdout
+D021,repairing-premises structures attachments and fixtures-methods (c),Repairing-Premises Structures Attachments and Fixtures-Methods (C),7043,28,head,holdout
+D022,cutting surfaces (c),Cutting Surfaces (C),3907,59,head,dev
+D023,outside storage improperly maintained,Outside Storage Improperly Maintained,6250,35,head,holdout
+D024,equipment food-contact surfaces and utensils-frequency (c),Equipment Food-Contact Surfaces and Utensils-Frequency (C),432,177,tail,dev
+D025,number convenient,Number Convenient,1676,90,head,dev
+D026,dispensing equipment protection of equipment and food (p),Dispensing Equipment Protection of Equipment and Food (P),14,376,tail,dev
+D027,controlling pests (c),Controlling Pests (C),2243,77,head,holdout
+D028,prevention of contamination from hands,Prevention of Contamination from Hands,1637,95,head,holdout
+D029,equipment thermometers,Equipment Thermometers,15360,13,head,dev
+D030,removing mobile food establishment wastes (pf),Removing Mobile Food Establishment Wastes (Pf),2,445,tail,holdout
+D031,system flushing and disinfection (p),System Flushing and Disinfection (P),2,447,tail,dev
+D032,food contact surfaces clean,Food Contact Surfaces Clean,26109,6,head,holdout
+D033,outdoor servicing areas overhead protection (c),Outdoor Servicing Areas Overhead Protection (C),6,414,tail,holdout
+D034,single-service and single-use articles required use (p),Single-Service and Single-Use Articles Required Use (P),26,342,tail,dev
+D035,toilets and urinals (c),Toilets and Urinals (C),102,267,tail,dev
+D036,maintaining premises unnecessary items and litter (c),Maintaining Premises Unnecessary Items and Litter (C),6477,33,head,dev
+D037,approved system and cleanable fixtures (p),Approved System and Cleanable Fixtures (P),29,332,tail,dev
+D038,effectiveness-hair restraints (c),Effectiveness-Hair Restraints (C),2872,69,head,dev
+D039,cleaning receptacles (c),Cleaning Receptacles (C),575,158,tail,dev
+D040,adequate number frequency vermin proof,Adequate Number Frequency Vermin Proof,5494,42,head,dev
+D041,handwashing signage (c),Handwashing Signage (C),3193,65,head,dev
+D042,system maintained in good repair (c),System Maintained in Good Repair (C),6759,30,head,holdout
+D043,warewashing sinks and drain boards self-draining (c),Warewashing Sinks and Drain boards Self-Draining (C),237,212,tail,dev
+D044,pasteurized eggs substituted for raw eggs for certain recipes (p),Pasteurized Eggs Substituted for Raw Eggs for Certain Recipes (P),8,398,tail,holdout
+D045,(a )cooling methods (pf),(A )Cooling Methods (Pf),754,139,tail,holdout
+D046,warewashing machine data plate operation specifications (c),Warewashing Machine Data Plate Operation Specifications (C),185,228,tail,dev
+D047,wiping cloths use limitation (c),Wiping Cloths Use Limitation (C),7476,26,head,dev
+D048,floor covering mats and duckboards (c),Floor Covering Mats and Duckboards (C),127,254,tail,dev
+D049,honestly presented (c),Honestly Presented (C),56,299,tail,holdout
+D050,dispensing equipment protection of equipment and food (c),Dispensing Equipment Protection of Equipment and Food (C),120,259,tail,dev
+D051,clean condition-outer clothing (c),Clean Condition-Outer Clothing (C),242,211,tail,dev
+D052,equipment-lubricating and reassembling (c),Equipment-Lubricating and Reassembling (C),4,426,tail,holdout
+D053,additives (p),Additives (P),25,344,tail,dev
+D054,pic knowledge,PIC Knowledge,7373,27,head,holdout
+D055,outdoor enclosure (c),Outdoor Enclosure (C),80,282,tail,holdout
+D056,(a) ceasing operations and reporting (pf),(A) Ceasing Operations and Reporting (Pf),571,159,tail,holdout
+D057,outer openings protected (c),Outer Openings Protected (C),2983,66,head,dev
+D058,time as a public health control ( pf),Time as a Public Health Control ( Pf),183,229,tail,holdout
+D059,(a) (b) and (c)(1) (4)-(16) demonstration (pf),(A) (B) and (C)(1) (4)-(16) Demonstration (Pf),1700,87,head,dev
+D060,equipment openings closures and deflectors (c),Equipment Openings Closures and Deflectors (C),25,346,tail,dev
+D061,(a)(1) time/temperature control for safety food hot and cold holding (p),(A)(1) Time/Temperature Control for Safety Food Hot and Cold Holding (P),2976,67,head,dev
+D062,cold holding,Cold Holding,13552,15,head,dev
+D063,inadequate lighting,Inadequate Lighting,5409,43,head,holdout
+D064,records creation & retention (pf),Records Creation & Retention (Pf),60,296,tail,holdout
+D065,food protection,Food Protection,29976,5,head,holdout
+D066,"""v"" threads use limitation (c)","""V"" Threads Use Limitation (C)",4,423,tail,holdout
+D067,(c)(2) (3) and (17) demonstration (pf),(C)(2) (3) and (17) Demonstration (Pf),167,238,tail,dev
+D068,conformance with approved procedures (p),Conformance with Approved Procedures (P),383,187,tail,dev
+D069,outdoor storage surface (c),Outdoor Storage Surface (C),210,219,tail,dev
+D070,warewashing equipment cleaning frequency (c),Warewashing Equipment Cleaning Frequency (C),158,242,tail,holdout
+D071,(a) consumer self-service operations (p),(A) Consumer Self-Service Operations (P),60,294,tail,dev
+D072,handwashing cleanser availability (pf),Handwashing Cleanser Availability (Pf),3305,64,head,dev
+D073,good repair and proper adjustment-equipment (c),Good Repair and Proper Adjustment-Equipment (C),5168,45,head,holdout
+D074,food storage containers identified with common name of food (c),Food Storage Containers Identified with Common Name of Food (C),5923,39,head,holdout
+D075,removal adjustment or retention of exclusions & restrictions (p),Removal Adjustment or Retention of Exclusions & Restrictions (P),8,399,tail,holdout
+D076,temperature measuring devices manual and mechanical warewashing (pf),Temperature Measuring Devices Manual and Mechanical Warewashing (Pf),2152,80,head,dev
+D077,rooms and equipment vented,Rooms and Equipment Vented,1605,98,head,holdout
+D078,kitchenware and tableware-preventing contamination (c),Kitchenware and Tableware-Preventing Contamination (C),235,214,tail,holdout
+D079,clean-up of vomiting and diarrheal events (pf),Clean-up of Vomiting and Diarrheal Events (Pf),4764,50,head,holdout
+D080,reheating for hot holding (p),Reheating for Hot Holding (P),386,186,tail,holdout
+D081,controlling pests (pf),Controlling Pests (Pf),9416,20,head,holdout
+D082,walls and ceilings attachments (c),Walls and Ceilings Attachments (C),2151,81,head,dev
+D083,hot and cold water,Hot and Cold Water,2274,76,head,dev
+D084,improper maintenance of floors,Improper Maintenance of Floors,33605,4,head,holdout
+D085,(a) certified food protection manager (c),(A) Certified Food Protection Manager (C),4016,57,head,dev
+D086,consumption of animal foods that are raw undercooked or not otherwise processed to eliminate pathogens (pf),Consumption of Animal Foods that are Raw Undercooked or Not Otherwise Processed to Eliminate Pathogens (Pf),2328,75,head,holdout
+D087,packaged and unpackaged food-separation packaging and segregation (p),Packaged and Unpackaged Food-Separation Packaging and Segregation (P),3803,61,head,dev
+D088,food utensil storage,Food Utensil Storage,6389,34,head,holdout
+D089,pic performing duties,PIC Performing Duties,11331,17,head,dev
+D090,nonfood contact surfaces (c),Nonfood Contact Surfaces (C),15853,12,head,holdout
+D091,adequate handwashing/where/when/how,Adequate Handwashing/Where/When/How,3535,63,head,holdout
+D092,shell stock condition (c),Shell stock Condition (C),5,421,tail,dev
+D093,anti-choking,Anti-Choking,1667,91,head,dev
+D094,fixture's not properly shielded,Fixture's not properly shielded,4643,53,head,holdout
+D095,when a haccp plan is required (c),When a HACCP Plan is Required (C),267,206,tail,dev
+D096,storage areas redeeming machines receptacles and waste handling units location (c),Storage Areas Redeeming Machines Receptacles and Waste Handling Units Location (C),25,347,tail,dev
+D097,storage of soiled linens (c),Storage of Soiled Linens (C),197,224,tail,holdout
+D098,(a) equipment food-contact surfaces nonfood-contact surfaces and utensils (pf),(A) Equipment Food-Contact Surfaces Nonfood-Contact Surfaces and Utensils (Pf),7587,25,head,holdout
+D099,hot holding,Hot Holding,6196,36,head,dev
+D100,premises maintained,Premises Maintained,22013,8,head,dev
+D101,using a handwashing sink-operation and maintenance (pf),Using a Handwashing Sink-Operation and Maintenance (Pf),5833,40,head,holdout
+D102,outside receptacles (c),Outside Receptacles (C),1195,112,tail,dev
+D103,test kit provided,Test Kit Provided,10249,18,head,holdout
+D104,reduced oxygen packaging criteria (pf),Reduced Oxygen Packaging Criteria (Pf),93,271,tail,holdout
+D105,where to wash (pf),Where to Wash (Pf),404,179,tail,holdout
+D106,walls/ceilings designed constructed installed,Walls/Ceilings Designed Constructed Installed,9381,21,head,holdout
+D107,nonfood-contact surfaces (c),Nonfood-Contact Surfaces (C),5956,38,head,dev
+D108,conformance w/ approved procedures,Conformance w/ Approved Procedures,1482,103,tail,holdout
+D109,labeling of ingredients,Labeling of Ingredients,2484,73,head,holdout
+D110,food labels (pf),Food Labels (Pf),1697,88,head,holdout
+D111,service sink (c),Service Sink (C),1661,92,head,holdout
+D112,assignment (pf),Assignment (Pf),640,150,tail,holdout
+D113,food storage-preventing contamination from the premises (c),Food Storage-Preventing Contamination from the Premises (C),6114,37,head,dev
+D114,using clean tableware for second portions and refills (c),Using Clean Tableware for Second Portions and Refills (C),8,402,tail,holdout
+D115,condiments protection (c),Condiments Protection (C),70,285,tail,dev
+D116,(a) (b) (c) (e) and (g) pasteurized foods prohibited re-service and prohibited food (c),(A) (B) (C) (E) and (G) Pasteurized Foods Prohibited Re-Service and Prohibited Food (C),1,453,tail,holdout
+D117,toilet enclosed clean,Toilet Enclosed Clean,4321,55,head,holdout
+D118,soiled and clean tableware (c),Soiled and Clean Tableware (C),8,401,tail,dev
+D119,packaged and unpackaged food-separation packaging and segregation (c),Packaged and Unpackaged Food-Separation Packaging and Segregation (C),2110,83,head,holdout
+D120,cleaning ventilation systems nuisance and discharge prohibition (c),Cleaning Ventilation Systems Nuisance and Discharge Prohibition (C),5658,41,head,dev
+D121,labeled common name,Labeled Common Name,1653,93,head,holdout
+D122,spoilage unsafe food,Spoilage Unsafe Food,2105,84,head,dev
+D123,documentation of proposed variance and justification (pf),Documentation of Proposed Variance and Justification (Pf),23,349,tail,dev
+D124,handwashing aids and devices use restrictions (c),Handwashing Aids and Devices Use Restrictions (C),158,241,tail,dev
+D125,other liquid wastes and rainwater (c),Other Liquid Wastes and Rainwater (C),176,235,tail,dev
+D126,dishwashng facilities,Dishwashng Facilities,7633,23,head,holdout
+D127,floor carpeting restrictions and installation (c),Floor Carpeting Restrictions and Installation (C),55,300,tail,dev
+D128,kick plates removable (c),Kick Plates Removable (C),35,327,tail,holdout
+D129,warewashing machines internal baffles (c),Warewashing Machines Internal Baffles (C),19,364,tail,dev
+D130,tracking powders pest control and monitoring (c),Tracking Powders Pest Control and Monitoring (C),6,416,tail,dev
+D131,clean equipment & utensils storage,Clean Equipment & Utensils Storage,4788,49,head,holdout
+D132,returned food and re-service of food (p),Returned Food and Re-service of Food (P),4,430,tail,holdout
+D133,wash rinse water clean proper temperature.,Wash Rinse Water Clean Proper Temperature.,1650,94,head,holdout
+D134,ready-to-eat time/temperature control for safety food date marking (pf),Ready-To-Eat Time/Temperature Control for Safety Food Date Marking (Pf),4731,51,head,holdout
+D135,clean cloths hair restraint,Clean Cloths Hair Restraint,5142,46,head,dev
+D136,insects rodents animals,Insects Rodents Animals,14648,14,head,holdout
+D137,in-use utensils between-use storage (c),In-Use Utensils Between-Use Storage (C),4657,52,head,dev
+D138,three compartment sink,Three Compartment Sink,2171,79,head,dev
+D139,non-food contact surfaces,Non-Food Contact Surfaces,34876,3,head,dev
+D140,handwashing sinks-numbers and capacities (pf),Handwashing Sinks-Numbers and Capacities (Pf),484,166,tail,holdout
+D141,non-food contact surfaces clean,Non-Food Contact Surfaces Clean,43520,1,head,dev
+D142,fish (p),Fish (P),21,355,tail,dev
+D143,consumer advisories,Consumer Advisories,3750,62,head,holdout
+D144,food thermometers provided,Food Thermometers Provided,3865,60,head,dev
+D145,improper storage of re-usable utensils,Improper Storage of Re-usable Utensils,2009,85,head,dev
+D146,inadequate facilities/cooling methods,Inadequate Facilities/Cooling Methods,4893,48,head,dev
+D147,pressure (pf),Pressure (Pf),168,237,tail,dev
+D148,community or individual facility (c),Community or Individual Facility (C),2,439,tail,holdout
+D149,bottled drinking water (p),Bottled Drinking Water (P),14,375,tail,holdout
+D150,equipment compartments drainage (c),Equipment Compartments Drainage (C),47,307,tail,dev
+D151,tags & records,Tags & Records,443,173,tail,holdout
+D152,temperature measuring devices ambient air and water-accuracy (pf),Temperature Measuring Devices Ambient Air and Water-Accuracy (Pf),100,268,tail,dev
+D153,storage areas rooms and receptacles capacity and availability (c),Storage Areas Rooms and Receptacles Capacity and Availability (C),150,244,tail,holdout
+D154,toilet tissue availability (pf),Toilet Tissue Availability (Pf),89,273,tail,holdout
+D155,eggs (p),Eggs (P),6,410,tail,holdout
+D156,hand drying provision (pf),Hand Drying Provision (Pf),5333,44,head,holdout
+D157,backflow prevention device carbonator (p),Backflow Prevention Device Carbonator (P),5,419,tail,dev
+D158,approved food or color additives,Approved Food or Color Additives,67,291,tail,holdout
+D159,restriction and storage-medicines (p),Restriction and Storage-Medicines (P),148,246,tail,holdout
+D160,surface characteristics-indoor areas (c),Surface Characteristics-Indoor Areas (C),4408,54,head,dev
+D161,thawing (c),Thawing (C),1588,100,head,dev
+D162,separation/sanitizer criteria,Separation/Sanitizer Criteria,2957,68,head,dev
+D163,cleaning frequency and restrictions (c),Cleaning Frequency and Restrictions (C),2465,74,head,dev
+D164,cooling heating and holding capacities-equipment (pf),Cooling Heating and Holding Capacities-Equipment (Pf),1603,99,head,holdout
+D165,food contact with equipment utensils and linens (p),Food Contact with Equipment Utensils and Linens (P),248,209,tail,holdout
+D166,warewashing machines temperature measuring devices (pf),Warewashing Machines Temperature Measuring Devices (Pf),546,160,tail,dev
+D167,ice used as exterior coolant prohibited as ingredient (p),Ice Used as Exterior Coolant Prohibited as Ingredient (P),135,250,tail,dev
+D168,shellstock id,Shellstock ID,280,200,tail,dev
+D169,cleaning of plumbing fixtures (c),Cleaning of Plumbing Fixtures (C),1117,116,tail,dev
+D170,washing fruits and vegetables (c),Washing Fruits and Vegetables (C),207,220,tail,holdout
+D171,floors walls and ceilings-cleanability (c),Floors Walls and Ceilings-Cleanability (C),12434,16,head,dev
+D172,ventilation hood systems filters (c),Ventilation Hood Systems Filters (C),4108,56,head,holdout
+D173,(a)(2) and (b) time/temperature control for safety food hot and cold holding (p),(A)(2) and (B) Time/Temperature Control for Safety Food Hot and Cold Holding (P),7589,24,head,holdout
+D174,hand cleaner drying tissue signage,Hand Cleaner Drying Tissue Signage,23099,7,head,holdout
+D175,cleaning floors dustless methods (c),Cleaning Floors Dustless Methods (C),1616,97,head,dev
+D176,storage-first aid supplies (pf),Storage-First Aid Supplies (Pf),2,446,tail,holdout
+D177,sanitizing solutions testing devices (pf),Sanitizing Solutions Testing Devices (Pf),4960,47,head,dev
+D178,wiping cloths clean sanitize,Wiping Cloths Clean Sanitize,18118,9,head,dev
+D179,miscellaneous sources of contamination (c),Miscellaneous Sources of Contamination (C),2622,72,head,dev
+D180,conditioning device design (c),Conditioning Device Design (C),17,368,tail,dev
+D181,temperature measuring devices-functionality (pf),Temperature Measuring Devices-Functionality (Pf),815,135,tail,holdout
+D182,(a) and (c) good repair and calibration-utensils and temperature and pressure measuring devices (c),(A) and (C) Good Repair and Calibration-Utensils and Temperature and Pressure Measuring Devices (C),470,168,tail,dev
+D183,good hygienic practices,Good Hygienic Practices,2202,78,head,holdout
+D184,removing dead or trapped birds insects rodents and other pest (c),Removing Dead or Trapped Birds Insects Rodents and other Pest (C),1679,89,head,holdout
+D185,floors designed constructed installed,Floors Designed Constructed Installed,6561,32,head,dev
+D186,improper maintenance of walls/ceilings,Improper Maintenance of Walls/Ceilings,39742,2,head,dev
+D187,toilet room receptacle covered (c),Toilet Room Receptacle Covered (C),1163,114,tail,dev
+D188,raw animal foods-cooking (pf),Raw Animal Foods-Cooking (Pf),19,362,tail,holdout
+D189,microwave ovens (c),Microwave Ovens (C),18,366,tail,dev
+D190,cooling,Cooling,1636,96,head,dev
+D191,installed and maintained,Installed and Maintained,17538,10,head,holdout
+D192,(a)-(p) person-in-charge-duties (pf),(A)-(P) Person-In-Charge-Duties (Pf),6845,29,head,dev
+D193,mechanical warewashing equipment hot water sanitization temperatures (pf),Mechanical Warewashing Equipment Hot Water Sanitization Temperatures (Pf),710,141,tail,dev
+D194,manual and mechanical warewashing equipment chemical sanitization-temperature ph concentration and hardness (p),Manual and Mechanical Warewashing Equipment Chemical Sanitization-Temperature pH Concentration and Hardness (P),1934,86,head,holdout
+D195,manual and mechanical warewashing equipment chemical sanitization-temperature ph concentration and hardness (pf),Manual and Mechanical Warewashing Equipment Chemical Sanitization-Temperature pH Concentration and Hardness (Pf),450,171,tail,dev
+D196,fixed equipment elevation or sealing (c),Fixed Equipment Elevation or Sealing (C),8,396,tail,holdout
+D197,conditions of use (c),Conditions of Use (C),15,373,tail,dev
+D198,shucked shellfish packaging and identification (pf),Shucked Shellfish Packaging and Identification (Pf),38,322,tail,dev
+D199,wall and ceiling coverings and coatings (c),Wall and Ceiling Coverings and Coatings (C),1410,104,tail,dev
+D200,shell stock maintaining identification (pf),Shell stock Maintaining Identification (Pf),1091,117,tail,holdout

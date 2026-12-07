@@ -19,3 +19,6 @@ airflow.db
 
 # Synced copy of the ml package (scripts/sync_ml_to_airflow.sh); built before astro dev start / deploy
 include/ml/
+
+# Synced copy of the genai code (scripts/sync_genai_to_airflow.sh); built before astro dev start / deploy
+include/genai/
