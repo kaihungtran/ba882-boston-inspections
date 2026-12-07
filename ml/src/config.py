@@ -22,8 +22,8 @@ class BQConfig:
     project: str = os.getenv("GCP_PROJECT_ID", "ba882-team10-inspections")
     location: str = os.getenv("GCP_REGION", "US")
     # Inputs: the latest dbt build. Switch to "marts" / "intermediate" once the production run exists.
-    marts: str = os.getenv("MARTS_DATASET", "dev_granthan_marts")
-    intermediate: str = os.getenv("INTERMEDIATE_DATASET", "dev_granthan_intermediate")
+    marts: str = os.getenv("MARTS_DATASET", "marts")
+    intermediate: str = os.getenv("INTERMEDIATE_DATASET", "intermediate")
     # Outputs: ML-owned dataset (feature tables, risk scores, metrics).
     ml: str = os.getenv("ML_DATASET", "dev_bruce_ml")
 
