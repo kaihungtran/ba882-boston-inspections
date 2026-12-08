@@ -1,4 +1,5 @@
 import html
+import json
 
 import charts
 import pandas as pd
@@ -10,6 +11,43 @@ import data
 CATEGORY_NAMES = {"FS": "Full-service restaurant", "FT": "Restaurant with take-out", "RF": "Retail food store",
                   "MFW": "Mobile vendor"}
 STALE_AFTER_DAYS = 14  # same threshold as ml/src/score.py
+# Record fields a summary sentence can cite (genai/src/generate_summaries.py), in plain words.
+CITED_FIELDS = {"result_code": "result code", "inspector_comments": "inspector comment",
+                "violation_description": "violation", "inspection_date": "inspection date",
+                "violation_status": "violation status", "violation_level": "violation level"}
+
+
+def show_summary(license_number: str) -> None:
+    """The reviewed GenAI summary of one establishment's recent inspections, if a person approved one."""
+    summaries = data.approved_summaries()
+    if license_number not in summaries.index:
+        st.caption("No reviewed inspection summary for this establishment yet. Summaries (GenAI) are written "
+                   "for a selected set of high-risk establishments and shown only after a person approves them.")
+        return
+    s = summaries.loc[license_number]
+    st.markdown("**Inspection summary** (AI-generated, reviewed by a person):\n\n" + html.escape(str(s["summary"])))
+    if pd.notna(s["latest_inspection_date"]):
+        st.markdown(f"Latest inspection on file: **{pd.Timestamp(s['latest_inspection_date']):%d %b %Y}**, "
+                    f"result {html.escape(str(s['latest_result_code']))}")
+    try:
+        claims = json.loads(s["claims_json"] or "[]")
+        bundle = json.loads(s["evidence_json"] or "{}")
+        dates = {str(i.get("inspection_id")): i.get("inspection_date", "") for i in bundle.get("inspections", [])}
+    except (TypeError, ValueError, AttributeError):
+        claims, dates = [], {}
+    if claims:
+        with st.expander("What each sentence cites"):
+            lines = []
+            for claim in claims:
+                lines.append(f"- {html.escape(str(claim.get('text', '')))}")
+                for ev in claim.get("evidence", []):
+                    field = CITED_FIELDS.get(ev.get("field"), str(ev.get("field")))
+                    lines.append(f"    - {dates.get(str(ev.get('inspection_id')), '')} · {field}: "
+                                 f"“{html.escape(str(ev.get('quote', '')))}”")
+            st.markdown("\n".join(lines))
+    st.caption(f"Written by {s['model']} from the five most recent inspections before {s['as_of']}. Every "
+               "sentence must quote the inspection record; code checks each quote, then a person approves the "
+               "whole summary. A summary can leave things out, so read it with the latest inspection above.")
 
 ui.page_header(
     "Risk model · Phase 2",
@@ -105,8 +143,7 @@ if pick is not None:
     ])
     reasons = [r for r in str(row["top_reasons"] or "").split("; ") if r]
     st.markdown("**Why:**\n" + "\n".join(f"- {html.escape(r)}" for r in reasons))
-    st.caption("An inspection summary written from this establishment's records (GenAI) will appear here "
-               "once that pipeline publishes its output.")
+    show_summary(row["license_number"])
 
 st.caption(f"Model {scores['model_version'].iloc[0]}. Tiers: High = top 10% of risk, Medium = next 20%. "
            "How the model was built and tested: ml/MODEL_CARD.md.")

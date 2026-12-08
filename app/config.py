@@ -73,6 +73,13 @@ def ml_dataset() -> str:
     return _require("BQ_ML_DATASET", _DATASET_RE)
 
 
+def genai_dataset() -> str:
+    """Where the GenAI outputs are (restaurant_summaries). Defaults to the shared genai dataset."""
+    if not _setting("BQ_GENAI_DATASET"):
+        return "genai"
+    return _require("BQ_GENAI_DATASET", _DATASET_RE)
+
+
 def use_stub_inspections() -> bool:
     return _setting("USE_STUB_INSPECTIONS", "true").lower() in {"1", "true", "yes", "on"}
 
@@ -90,3 +97,8 @@ def mart_table(name: str) -> str:
 def ml_table(name: str) -> str:
     """Fully qualified, backtick-quoted ML table, e.g. `proj.dataset.ml_risk_scores`."""
     return f"`{project_id()}.{ml_dataset()}.{name}`"
+
+
+def genai_table(name: str) -> str:
+    """Fully qualified, backtick-quoted GenAI table, e.g. `proj.genai.restaurant_summaries`."""
+    return f"`{project_id()}.{genai_dataset()}.{name}`"

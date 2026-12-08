@@ -11,7 +11,7 @@ Owner: **BI & app** (see [TEAM.md](../TEAM.md))
 |---|---|
 | Pass/fail trends | `fct_inspections` (one row per inspection; routine vs follow-up) |
 | Results by neighborhood (map + table) | `fct_inspections` + `dim_establishment` (neighborhood per license) + `stg_neighborhoods` boundaries |
-| Restaurant risk scores (map, ranked list, lookup) | `ml_risk_scores` in `BQ_ML_DATASET`: the latest weekly run of the ML model (see `ml/MODEL_CARD.md`) |
+| Restaurant risk scores (map, ranked list, lookup) | `ml_risk_scores` in `BQ_ML_DATASET`: the latest weekly run of the ML model (see `ml/MODEL_CARD.md`). The lookup also shows the establishment's inspection summary from `restaurant_summaries` in `BQ_GENAI_DATASET`, only if a person approved it, with the quotes each sentence cites and the latest inspection from `fct_inspections` |
 | Top violations | `fct_violations` (one row per violation; edited comments deduplicated) |
 | Food-safety 311 (map + monthly) | `stg_311_requests` where `is_food_safety`, split by `signal_group`, + `stg_neighborhoods` |
 | Data freshness | When each source was last updated, row counts and date coverage. For inspections that's the last dbt build of `fct_inspections`, shown next to the staging feed it's built from |
@@ -50,6 +50,7 @@ Set these in `.env`:
 | `BQ_MARTS_DATASET` | `marts` | Where the `fct_*` / `dim_*` tables are. Optional: defaults to the staging dataset's `_marts` sibling |
 | `USE_STUB_INSPECTIONS` | `false` | `true` only if your dataset has no `stg_food_inspections` |
 | `BQ_ML_DATASET` | `dev_bruce_ml` | Where `ml_risk_scores` is. Optional: defaults to `dev_bruce_ml` until a shared ML dataset exists |
+| `BQ_GENAI_DATASET` | `genai` | Where `restaurant_summaries` is. Optional: defaults to `genai`. If it can't be read, the lookup simply shows no summary |
 
 Run from the repo root so Streamlit picks up `.streamlit/config.toml` (the theme). Query results
 are cached for an hour (`st.cache_data`), so clicking around doesn't rescan BigQuery. **Clear

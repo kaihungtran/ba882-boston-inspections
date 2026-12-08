@@ -55,6 +55,15 @@ def risk_scores() -> pd.DataFrame:
     return run_query(queries.risk_scores())
 
 
+def approved_summaries() -> pd.DataFrame:
+    """Reviewed GenAI summaries by license number. Empty if the GenAI tables can't be read, so the
+    risk page still works without them."""
+    try:
+        return run_query(queries.approved_summaries()).set_index("license_number")
+    except Exception:  # noqa: BLE001 - optional section: missing dataset or no read access
+        return pd.DataFrame()
+
+
 def _freshness(age_days) -> str:
     if pd.isna(age_days):
         return "Static"  # seeds have no load date
