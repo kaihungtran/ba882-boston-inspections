@@ -6,7 +6,7 @@ neighborhood) and fct_violations (one row per violation, edited comments dedupli
 pages and the neighborhood boundaries read the staging views.
 """
 
-from config import mart_table, ml_table, table
+from config import genai_table, mart_table, ml_table, table
 
 
 def inspections_monthly() -> str:
@@ -179,4 +179,28 @@ def risk_scores() -> str:
     from {ml_table('ml_risk_scores')} as s
     join latest using (score_date, model_version)
     order by s.risk_rank
+    """
+
+
+def approved_summaries() -> str:
+    return f"""
+    -- GenAI restaurant summaries (genai/src/summary_job.py). Only summaries a person approved are
+    -- shown; pending, rejected and generation_failed rows never are. Each comes with the latest
+    -- inspection on file, so a summary of older inspections can't be read as the current state.
+    with approved as (
+        select license_number, summary, claims_json, evidence_json, model, as_of
+        from {genai_table('restaurant_summaries')}
+        where review_status = 'approved'
+        qualify row_number() over (partition by license_number order by generated_at desc) = 1
+    ),
+    latest as (
+        select license_number, inspection_date, result_code
+        from {mart_table('fct_inspections')}
+        where license_number in (select license_number from approved)
+        qualify row_number() over (partition by license_number
+                                   order by inspection_date desc, inspection_id desc) = 1
+    )
+    select a.*, l.inspection_date as latest_inspection_date, l.result_code as latest_result_code
+    from approved as a
+    left join latest as l using (license_number)
     """
