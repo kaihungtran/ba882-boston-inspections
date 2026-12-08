@@ -50,3 +50,20 @@ def test_task_order(dag):
 
 def test_params(dag):
     assert {"as_of", "max_new_tags", "refresh_summaries"} <= set(dag.params.keys())
+
+
+def test_genai_code_path_is_set_at_import():
+    """The tasks import tagging_job etc. first thing, so the DAG file must put include/genai/src on sys.path
+    when it is loaded. Astro runs DAG files from a bundle folder, so the path comes from AIRFLOW_HOME."""
+    import importlib.util
+    import os
+    import sys
+    from pathlib import Path
+
+    dag_file = Path(__file__).resolve().parents[2] / "dags" / "genai_weekly_refresh.py"
+    spec = importlib.util.spec_from_file_location("genai_dag_under_test", dag_file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    expected = Path(os.getenv("AIRFLOW_HOME", "/usr/local/airflow")) / "include" / "genai" / "src"
+    assert module.GENAI_SRC == expected
+    assert str(expected) in sys.path

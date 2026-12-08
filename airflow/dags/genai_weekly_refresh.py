@@ -38,7 +38,8 @@ log = logging.getLogger(__name__)
 
 # ---- Settings ----
 PROJECT = os.getenv("GCP_PROJECT_ID", "ba882-team10-inspections")
-GENAI_SRC = Path(__file__).resolve().parents[1] / "include" / "genai" / "src"   # synced genai/src
+# Astro runs DAG files from a bundle folder, not from the image, so include/ is found through AIRFLOW_HOME.
+GENAI_SRC = Path(os.getenv("AIRFLOW_HOME", "/usr/local/airflow")) / "include" / "genai" / "src"   # synced genai/src
 DEFAULTS = {
     "GENAI_MARTS": f"{PROJECT}.marts",
     "GENAI_OUTPUT_DATASET": f"{PROJECT}.genai",
@@ -48,6 +49,11 @@ DEFAULTS = {
 # ------------------
 
 LOCAL_TZ = pendulum.timezone("America/New_York")
+
+# The tasks import the genai modules (tagging_job, summary_job, weekly_refresh) first thing,
+# so their folder must be on sys.path before any task runs.
+if str(GENAI_SRC) not in sys.path:
+    sys.path.insert(0, str(GENAI_SRC))
 
 
 def _genai():
@@ -106,7 +112,7 @@ def _as_of():
     max_active_runs=1,
     default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},
     params={
-        "as_of": Param("", type="string", description="YYYY-MM-DD; empty = the run's date"),
+        "as_of": Param(None, type=["null", "string"], description="YYYY-MM-DD; empty = the run's date"),
         "max_new_tags": Param(100, type="integer", minimum=0, maximum=500,
                               description="Most new descriptions to send to the model in one run"),
         "refresh_summaries": Param(True, type="boolean", description="Re-check stored restaurant summaries"),

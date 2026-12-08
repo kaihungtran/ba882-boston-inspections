@@ -61,6 +61,8 @@ cd airflow && astro dev start           # or: astro deploy
 
 `include/genai/` is gitignored. The genai code uses only the standard library plus `google-cloud-bigquery`, which is already in `requirements.txt`; no new packages are needed for the Gemini provider. (`LLM_PROVIDER=vertex` would also need `google-genai` and `pydantic`.)
 
+On Astro, DAG files run from a separate bundle folder rather than from the image, so both the GenAI and ML DAGs find `include/` through `AIRFLOW_HOME` (`/usr/local/airflow`), not through a path relative to the DAG file.
+
 **Environment variables** (Astro deployment / `.env`):
 - `GENAI_MARTS`, `GENAI_OUTPUT_DATASET`: `project.dataset`; default `<GCP_PROJECT_ID>.marts` and `.genai`.
 - `LLM_PROVIDER`, `LLM_MODEL`: default `gemini` / `gemini-3.1-flash-lite`, the tag version evaluated in #27.
