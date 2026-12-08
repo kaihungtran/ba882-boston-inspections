@@ -30,7 +30,9 @@ log = logging.getLogger(__name__)
 
 # ---- Settings ----
 PROJECT = os.getenv("GCP_PROJECT_ID", "ba882-team10-inspections")
-INCLUDE_DIR = Path(__file__).resolve().parents[1] / "include"   # holds the synced ml/ package
+# The synced ml/ package lives in <AIRFLOW_HOME>/include. On Astro, DAG files run from a separate bundle
+# folder, so a path relative to this file misses it; fall back to that only when AIRFLOW_HOME is unset (tests).
+INCLUDE_DIR = Path(os.getenv("AIRFLOW_HOME") or Path(__file__).resolve().parents[1]) / "include"
 # ------------------
 
 LOCAL_TZ = pendulum.timezone("America/New_York")
@@ -85,8 +87,8 @@ def _score_date() -> str:
     max_active_runs=1,
     default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},
     params={
-        "score_date": Param("", type="string", description="YYYY-MM-DD; empty = the run's date"),
-        "model_version": Param("", type="string", description="Model version; empty = LATEST"),
+        "score_date": Param(None, type=["null", "string"], description="YYYY-MM-DD; empty = the run's date"),  # optional: manual runs leave it empty
+        "model_version": Param(None, type=["null", "string"], description="Model version; empty = LATEST"),  # optional: manual runs leave it empty
     },
     tags=["ml", "scoring", "boston"],
 )
